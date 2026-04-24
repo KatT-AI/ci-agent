@@ -99,6 +99,7 @@ Professional pharmaceutical manufacturing AI assistant that combines **continuou
 - **Copilot Studio integration** for conversational AI (via MCP over Dev Tunnel)
 - **SharePoint integration** for automatic document management
 - **Regulatory compliance** (21 CFR Part 211, ICH Q10, GMP)
+- **Human-in-the-loop** at every PDCA phase transition — QA explicitly approves AI-generated Check reports before Act
 - **Real-time quality metrics** and dashboard updates
 
 ---
@@ -417,6 +418,7 @@ curl -X POST https://ci-agent.com/vendor-docs/search \
 
 - **Authentication**: `X-API-Key` header, Azure AD for SharePoint, MCP auth on Dev Tunnel
 - **GMP compliance**: complete audit trail, no physical deletion (cancel only), WHO/WHEN/WHY/WHAT tracking, immutable comment history
+- **Human-in-the-loop**: QA explicitly approves AI-generated Check reports before Act phase — every AI recommendation is reviewable and editable with full audit trail
 - **Regulatory alignment**: 21 CFR Part 211, ICH Q10
 
 ---
