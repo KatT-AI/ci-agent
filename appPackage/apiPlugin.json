@@ -1,0 +1,176 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.2/schema.json",
+    "schema_version": "v2.2",
+    "name_for_human": "CI Agent - Multi-Tool",
+    "description_for_human": "Pharmaceutical CI & PDCA workflow agent. Investigates OOS deviations, performs AI root-cause analysis, and manages task lifecycles. GMP-compliant (21 CFR Part 211, ICH Q10).",
+    "namespace": "ciAgent",
+    "functions": [
+        {
+            "name": "CheckHealth",
+            "description": "Verifies API availability and returns system health metrics including uptime, database connectivity, and SharePoint integration status. Use for monitoring and troubleshooting API connectivity issues."
+        },
+        {
+            "name": "GetRoot",
+            "description": "Returns API documentation and lists all available endpoints with feature capabilities. Provides version information and system configuration for pharmaceutical quality management integration."
+        },
+        {
+            "name": "GenerateManufacturingData",
+            "description": "Creates comprehensive pharmaceutical manufacturing datasets, including ERP, MES, and LIMS data. Generates realistic batch records, test results, and quality data with automatic SharePoint upload for testing and training."
+        },
+        {
+            "name": "ValidateDataQuality",
+            "description": "Performs comprehensive data quality validation with GMP compliance checks. Validates data integrity, foreign key consistency, and pharmaceutical manufacturing data standards across ERP, MES, and LIMS systems."
+        },
+        {
+            "name": "AnalyzeOOSCases",
+            "description": "Scans pharmaceutical LIMS data to detect Out-of-Specification test results. Creates prioritized list of quality deviations with AI-generated severity scores. Use when you need to find all OOS cases across the manufacturing system, not for analyzing individual CI projects."
+        },
+        {
+            "name": "AnalyzeRootCause",
+            "description": "Generates AI-powered root cause hypotheses for pharmaceutical quality failures. Analyzes CI project data to provide investigation plans with confidence levels and equipment-specific recommendations for manufacturing teams."
+        },
+        {
+            "name": "SuggestRootCause",
+            "description": "Copilot Studio compatible alias for AI Root Cause Analysis. Generates investigation hypotheses and recommendations for pharmaceutical quality deviations with natural language interface."
+        },
+        {
+            "name": "CheckSystemStatus",
+            "description": "Performs comprehensive diagnostics of all system components including API, database, SharePoint, and AI engine. Returns health scores, warnings, and maintenance mode status for pharmaceutical IT operations."
+        },
+        {
+            "name": "ListCIProjects",
+            "description": "Displays all Continuous Improvement projects with PDCA status, severity levels, and priority scores. Shows a comprehensive project overview for pharmaceutical deviation management and investigation tracking."
+        },
+        {
+            "name": "GetProjectStats",
+            "description": "Calculates and returns key performance indicators (KPIs) for CI projects including completion rates, on-time percentages, PDCA phase distribution, and severity breakdowns for pharmaceutical quality management dashboards."
+        },
+        {
+            "name": "ClearAllProjects",
+            "description": "Removes all CI projects from the in-memory cache. Admin-only operation for system reset or testing purposes. Does not affect SharePoint stored data - use Reload CI History to restore."
+        },
+        {
+            "name": "DeleteProjects",
+            "description": "Removes specified CI projects by their IDs from the system cache. Use for cleaning up test data or removing duplicate entries. Maintains audit trail in SharePoint for regulatory compliance."
+        },
+        {
+            "name": "ReloadCIHistory",
+            "description": "Refreshes all CI project data from SharePoint to ensure current information. Reloads project status, PDCA phases, and investigation updates from the pharmaceutical data management system."
+        },
+        {
+            "name": "GetCIProjectDetails",
+            "description": "Retrieves detailed information about a specific CI project, including test results, PDCA phase status, priority scores, and investigation history. Use with specific CI project IDs for detailed analysis."
+        },
+        {
+            "name": "AnalyzeCIProject",
+            "description": "Executes detailed AI-powered root cause analysis for a specific CI project. Generates investigation hypotheses, confidence scores, and recommended investigation steps based on pharmaceutical manufacturing data patterns."
+        },
+        {
+            "name": "AnalyzeQualityIssues",
+            "description": "Automatically scans all SharePoint manufacturing folders for new Out-of-Specification cases. Creates CI projects for unprocessed OOS data with continuous numbering and pharmaceutical compliance tracking."
+        },
+        {
+            "name": "InitializePlanPhase",
+            "description": "Generates AI-suggested investigation tasks for the Plan phase based on OOS type and severity. Creates prioritized task list with estimated hours, risk assessments, and pharmaceutical-specific investigation methodology."
+        },
+        {
+            "name": "PDCACompletePlan",
+            "description": "Completes the Plan phase of the PDCA workflow by defining investigation plans and success criteria. Transitions CI projects from the Plan to the Do phase with documented pharmaceutical investigation methodology."
+        },
+        {
+            "name": "PDCACompleteDo",
+            "description": "Completes the Do phase of the PDCA workflow by documenting investigation execution and findings. Transitions CI projects from the Do to the Check phase with investigation results and corrective actions taken. Automatically checks all tasks, if all completed - transitions to Check phase and genera..."
+        },
+        {
+            "name": "PDCAAgentCheck",
+            "description": "Triggers AI agent analysis of investigation results in the Check phase. Automatically assesses success criteria completion and generates recommendations for the Act phase decision-making."
+        },
+        {
+            "name": "GetCheckReportFlat",
+            "description": "Returns Check phase report with ALL fields at top level - no nesting. Perfect for Power Apps!"
+        },
+        {
+            "name": "GetCheckPhaseReport",
+            "description": "Retrieves the AI-generated Check phase report with root cause analysis, corrective actions, and preventive measures. Returns success criteria assessment, compliance status, and recommendations for QA review and Act phase decision."
+        },
+        {
+            "name": "UpdateCheckReport",
+            "description": "Allows human review and editing of the AI-generated Check phase report. Updates are saved to SharePoint with audit trail tracking editor identity and timestamp for GMP compliance documentation."
+        },
+        {
+            "name": "PDCACheckDecision",
+            "description": "Records QA decision to approve investigation and proceed to Act phase, or return to Plan phase for replanning. Creates immutable audit record in SharePoint for pharmaceutical regulatory compliance."
+        },
+        {
+            "name": "PDCACompleteAct",
+            "description": "Completes the Act phase with a QA decision to complete the investigation or return to the Do phase. Finalizes PDCA cycle with documented corrective actions and preventive measures implementation."
+        },
+        {
+            "name": "AddPhaseNote",
+            "description": "Adds timestamped notes and observations to the current PDCA phase. Supports documentation of investigation findings, team communications, and compliance observations with author tracking."
+        },
+        {
+            "name": "GetPDCAStatus",
+            "description": "Returns the current PDCA phase status for a specific CI project. Quick lookup for determining investigation progress and next required actions in the pharmaceutical quality workflow."
+        },
+        {
+            "name": "PDCAWorkflowManagement",
+            "description": "Displays a comprehensive PDCA workflow dashboard, showing the distribution of CI projects by phase. Provides workflow guidance and human attention requirements for pharmaceutical deviation management."
+        },
+        {
+            "name": "GetPDCASummary",
+            "description": "Provides aggregated summary of all CI projects grouped by PDCA phase. Returns counts and status overview for pharmaceutical quality management dashboard and team workload planning."
+        },
+        {
+            "name": "GetProjectTasks",
+            "description": "Retrieves all investigation tasks for a CI project with status, assignee, priority, and due dates. Supports filtering by phase and status for pharmaceutical investigation task management."
+        },
+        {
+            "name": "AddProjectTask",
+            "description": "Creates a new investigation task with title, description, priority, assignee, and due date. Tasks can ONLY be added during Plan phase - returns error 400 if project is in Do/Check/Act phase. Use 'return_to_plan' in Check phase to add more tasks."
+        },
+        {
+            "name": "UpdateProjectTask",
+            "description": "Modifies existing task properties including title, description, status, assignee, and priority. Records change history for audit trail compliance in pharmaceutical investigations."
+        },
+        {
+            "name": "CancelTask",
+            "description": "Marks task as cancelled with reason documentation while preserving audit trail. GMP-compliant alternative to deletion that maintains investigation history for regulatory review."
+        },
+        {
+            "name": "CompleteTask",
+            "description": "Marks investigation task as completed with actual hours, completion notes, and evidence files. Updates task status and triggers Do phase completion check for PDCA workflow progression."
+        },
+        {
+            "name": "SubmitTaskForReview",
+            "description": "Submits completed investigation task for QA review with completion notes and evidence attachments. Initiates approval workflow required for pharmaceutical GMP compliance documentation."
+        },
+        {
+            "name": "ReviewTask",
+            "description": "Records QA reviewer decision to approve, reject, or request revisions for submitted tasks. Documents review notes and corrective actions needed for pharmaceutical compliance workflow."
+        },
+        {
+            "name": "AddTaskComment",
+            "description": "Adds timestamped comment to investigation task for team collaboration and documentation. Supports categorized notes for findings, observations, and compliance documentation."
+        },
+        {
+            "name": "BulkUpdateProjectTasks",
+            "description": "Updates multiple investigation tasks in a single API call for efficient batch processing. Supports status changes, assignments, and comments across tasks with consolidated audit logging."
+        }
+    ],
+    "runtimes": [
+        {
+            "type": "OpenApi",
+            "auth": {
+                "type": "ApiKeyPluginVault",
+                "reference_id": "${{APIKEY_REGISTRATION_ID}}"
+            },
+            "spec": {
+                "url": "ci-agent-openapi.json"
+            },
+            "run_for_functions": [
+                "*"
+            ]
+        }
+    ]
+}

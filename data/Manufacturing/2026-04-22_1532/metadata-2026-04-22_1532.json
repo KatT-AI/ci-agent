@@ -1,0 +1,31 @@
+{
+  "version": "2026-04-22_1532",
+  "export_date": "2026-04-22_1532",
+  "export_timestamp": "2026-04-22_1532",
+  "created_at": "2026-04-22T15:32:42.156666",
+  "version_history": {
+    "current": "2026-04-22_1532",
+    "timestamp_format": "YYYY-MM-DD_HHmm",
+    "unified_structure": true
+  },
+  "data_type": "Manufacturing Data",
+  "operation_type": "manufacturing",
+  "files_generated": [
+    "products-2026-04-22_1532.csv",
+    "materials-2026-04-22_1532.csv",
+    "bill-of-materials-2026-04-22_1532.csv",
+    "production-orders-2026-04-22_1532.csv",
+    "MES-electronic-batch-records-2026-04-22_1532.csv",
+    "MES-batch-execution-log-2026-04-22_1532.csv",
+    "LIMS-samples-2026-04-22_1532.csv",
+    "LIMS-test-results-2026-04-22_1532.csv"
+  ],
+  "total_records": {
+    "total_products": 100,
+    "total_orders": 200,
+    "total_batches": 200,
+    "total_samples": 300,
+    "total_test_results": 600,
+    "oos_cases": 48
+  }
+}

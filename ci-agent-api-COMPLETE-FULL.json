@@ -1,0 +1,5019 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Azure CI Agent API",
+    "description": "CI Agent API for pharmaceutical quality management and PDCA workflows. AI-powered root cause analysis, OOS detection, investigation tracking, and GMP-compliant documentation. Supports full PDCA cycle with SharePoint integration. (Updated: 2025-12-19)",
+    "version": "1.0.5",
+    "contact": {
+      "name": "CI Agent Support Team",
+      "email": "your-email@example.com"
+    }
+  },
+  "host": "ci-agent.com",
+  "basePath": "/",
+  "schemes": [
+    "https"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "securityDefinitions": {
+    "ApiKeyAuth": {
+      "type": "apiKey",
+      "in": "header",
+      "name": "X-API-Key",
+      "description": "API Key"
+    }
+  },
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health Check",
+        "description": "Verifies API availability and returns system health metrics including uptime, database connectivity, and SharePoint integration status. Use for monitoring and troubleshooting API connectivity issues.",
+        "operationId": "CheckHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "API is healthy",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Health status of the API",
+                  "example": "ok"
+                },
+                "timestamp": {
+                  "type": "string",
+                  "description": "Current server timestamp"
+                },
+                "version": {
+                  "type": "string",
+                  "description": "API version",
+                  "example": "1.0.0"
+                },
+                "uptime": {
+                  "type": "number",
+                  "description": "Server uptime in seconds"
+                },
+                "database_connected": {
+                  "type": "boolean",
+                  "description": "Database connection status"
+                },
+                "sharepoint_connected": {
+                  "type": "boolean",
+                  "description": "SharePoint connection status"
+                },
+                "total_ci_projects": {
+                  "type": "integer",
+                  "description": "Total number of CI projects in system"
+                },
+                "active_investigations": {
+                  "type": "integer",
+                  "description": "Number of active investigations"
+                }
+              },
+              "required": [
+                "status",
+                "timestamp"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "summary": "API Root",
+        "description": "Returns API documentation and lists all available endpoints with feature capabilities. Provides version information and system configuration for pharmaceutical quality management integration.",
+        "operationId": "GetRoot",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "API information",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                },
+                "endpoints": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "features": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/generate-data": {
+      "post": {
+        "summary": "Generate Manufacturing Data",
+        "description": "Creates comprehensive pharmaceutical manufacturing datasets, including ERP, MES, and LIMS data. Generates realistic batch records, test results, and quality data with automatic SharePoint upload for testing and training.",
+        "operationId": "GenerateManufacturingData",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "data_types": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Array of data types items"
+                },
+                "sample_count": {
+                  "type": "integer",
+                  "description": "Number of sample"
+                }
+              },
+              "required": [
+                "data_types"
+              ]
+            },
+            "description": "Request body"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data generation results",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                },
+                "data_source_folder": {
+                  "type": "string",
+                  "description": "SharePoint folder containing source data"
+                },
+                "files_generated": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "filename": {
+                        "type": "string",
+                        "description": "Name of the file"
+                      },
+                      "type": {
+                        "type": "string",
+                        "description": "Type"
+                      },
+                      "records": {
+                        "type": "integer",
+                        "description": "Number of records in the file"
+                      },
+                      "size_bytes": {
+                        "type": "integer",
+                        "description": "File size in bytes"
+                      },
+                      "sample_data": {
+                        "type": "array",
+                        "items": {
+                          "type": "object"
+                        },
+                        "description": "Array of sample data items"
+                      }
+                    }
+                  },
+                  "description": "List of files that were generated"
+                },
+                "validation_summary": {
+                  "type": "object",
+                  "properties": {
+                    "total_files": {
+                      "type": "integer",
+                      "description": "Total Files"
+                    },
+                    "total_records": {
+                      "type": "integer",
+                      "description": "Total Records"
+                    },
+                    "validation_passed": {
+                      "type": "boolean",
+                      "description": "Boolean indicating if validation passed"
+                    },
+                    "validation_issues": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Unique identifier for validation issues"
+                    },
+                    "data_quality_score": {
+                      "type": "number",
+                      "format": "float",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "description": "Data Quality Score"
+                    }
+                  },
+                  "description": "Unique identifier for validation summary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/validate-quality": {
+      "post": {
+        "summary": "Validate Data Quality",
+        "description": "Performs comprehensive data quality validation with GMP compliance checks. Validates data integrity, foreign key consistency, and pharmaceutical manufacturing data standards across ERP, MES, and LIMS systems.",
+        "operationId": "ValidateDataQuality",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "validation_types": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Unique identifier for validation types"
+                }
+              },
+              "required": [
+                "validation_types"
+              ]
+            },
+            "description": "Request body"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data validation results",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "validation_results": {
+                  "type": "object",
+                  "properties": {
+                    "foreign_keys": {
+                      "type": "string",
+                      "description": "Foreign Keys"
+                    },
+                    "time_consistency": {
+                      "type": "string",
+                      "description": "Timestamp for time consistency"
+                    },
+                    "uniqueness": {
+                      "type": "string",
+                      "description": "Uniqueness"
+                    }
+                  },
+                  "description": "Unique identifier for validation results"
+                },
+                "quality_score": {
+                  "type": "string",
+                  "description": "Data quality score (0-100)"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation errors found",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "validation_results": {
+                  "type": "object",
+                  "description": "Unique identifier for validation results"
+                },
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Array of error messages encountered during operation"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/analyze-oos": {
+      "post": {
+        "summary": "Analyze Quality Issues",
+        "description": "Scans pharmaceutical LIMS data to detect Out-of-Specification test results. Creates prioritized list of quality deviations with AI-generated severity scores. Use when you need to find all OOS cases across the manufacturing system, not for analyzing individual CI projects.",
+        "operationId": "AnalyzeOOSCases",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OOS analysis results",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "oos_analysis": {
+                  "type": "object",
+                  "properties": {
+                    "sample_id": {
+                      "type": "string",
+                      "description": "Laboratory sample identification number"
+                    },
+                    "test_name": {
+                      "type": "string",
+                      "description": "Name of the quality test performed"
+                    },
+                    "test_failed": {
+                      "type": "string",
+                      "description": "Test Failed"
+                    },
+                    "expected_range": {
+                      "type": "string",
+                      "description": "Expected range of values for the test (e.g., \"95-105\")"
+                    },
+                    "actual_value": {
+                      "type": "string",
+                      "description": "Actual Value"
+                    },
+                    "deviation": {
+                      "type": "string",
+                      "description": "Deviation"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "description": "Severity classification (Major/Moderate/Minor)"
+                    },
+                    "batch_id": {
+                      "type": "string",
+                      "description": "Unique identifier for batch"
+                    },
+                    "product": {
+                      "type": "string",
+                      "description": "Product"
+                    },
+                    "historical_data": {
+                      "type": "object",
+                      "properties": {
+                        "previous_failures": {
+                          "type": "integer",
+                          "description": "Previous Failures"
+                        },
+                        "failure_rate": {
+                          "type": "number",
+                          "description": "Failure Rate"
+                        },
+                        "trend": {
+                          "type": "string",
+                          "description": "Trend"
+                        }
+                      },
+                      "description": "Object containing historical data information"
+                    },
+                    "impact_assessment": {
+                      "type": "string",
+                      "description": "Impact Assessment"
+                    },
+                    "recommended_actions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Array of recommended actions items"
+                    }
+                  },
+                  "description": "Object containing oos analysis information"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/llm-root-cause": {
+      "post": {
+        "summary": "AI Root Cause Analysis",
+        "description": "Generates AI-powered root cause hypotheses for pharmaceutical quality failures. Analyzes CI project data to provide investigation plans with confidence levels and equipment-specific recommendations for manufacturing teams.",
+        "operationId": "AnalyzeRootCause",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ci_id": {
+                  "type": "string",
+                  "description": "Unique identifier for the Continuous Improvement project"
+                }
+              },
+              "required": [
+                "ci_id"
+              ]
+            },
+            "description": "Request body"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "AI root cause analysis results",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "analysis_id": {
+                  "type": "string",
+                  "description": "Unique identifier for the analysis session"
+                },
+                "root_cause_analysis": {
+                  "type": "object",
+                  "properties": {
+                    "most_likely_causes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "cause": {
+                            "type": "string",
+                            "description": "Cause"
+                          },
+                          "probability": {
+                            "type": "number",
+                            "description": "Probability"
+                          },
+                          "category": {
+                            "type": "string",
+                            "description": "Category"
+                          },
+                          "evidence": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Unique identifier for evidence"
+                          }
+                        }
+                      },
+                      "description": "Array of most likely causes items"
+                    },
+                    "confidence_score": {
+                      "type": "number",
+                      "description": "AI confidence level in the analysis (0.0 to 1.0)"
+                    },
+                    "recommended_actions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Array of recommended actions items"
+                    },
+                    "similar_incidents": {
+                      "type": "integer",
+                      "description": "Unique identifier for similar incidents"
+                    },
+                    "ai_model_version": {
+                      "type": "string",
+                      "description": "Ai Model Version"
+                    },
+                    "investigation_steps": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "step": {
+                            "type": "string",
+                            "description": "Step"
+                          },
+                          "priority": {
+                            "type": "string",
+                            "description": "Task priority level (High/Medium/Low)"
+                          },
+                          "estimated_duration": {
+                            "type": "string",
+                            "description": "Estimated Duration"
+                          }
+                        }
+                      },
+                      "description": "Array of investigation steps items"
+                    }
+                  },
+                  "description": "Object containing root cause analysis information"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid CI project ID",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/suggest-root-cause": {
+      "post": {
+        "summary": "Suggest Root Cause",
+        "description": "Copilot Studio compatible alias for AI Root Cause Analysis. Generates investigation hypotheses and recommendations for pharmaceutical quality deviations with natural language interface.",
+        "operationId": "SuggestRootCause",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ci_id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ci_id"
+              ]
+            },
+            "description": "body parameter"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Root cause suggestions",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/check-system-status": {
+      "get": {
+        "summary": "Check System Status",
+        "description": "Performs comprehensive diagnostics of all system components including API, database, SharePoint, and AI engine. Returns health scores, warnings, and maintenance mode status for pharmaceutical IT operations.",
+        "operationId": "CheckSystemStatus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "System status information",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "timestamp": {
+                  "type": "string",
+                  "description": "ISO 8601 formatted timestamp of the operation"
+                },
+                "components": {
+                  "type": "object",
+                  "properties": {
+                    "api": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "description": "Operation status indicator (success, error, warning)"
+                        },
+                        "version": {
+                          "type": "string",
+                          "description": "Version number of the API or component"
+                        },
+                        "uptime": {
+                          "type": "number",
+                          "description": "System uptime in seconds"
+                        }
+                      },
+                      "description": "Object containing api information"
+                    },
+                    "database": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "description": "Operation status indicator (success, error, warning)"
+                        },
+                        "projects_count": {
+                          "type": "integer",
+                          "description": "Number of projects"
+                        },
+                        "last_sync": {
+                          "type": "string",
+                          "description": "Last Sync"
+                        }
+                      },
+                      "description": "Object containing database information"
+                    },
+                    "sharepoint": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "description": "Operation status indicator (success, error, warning)"
+                        },
+                        "connected": {
+                          "type": "boolean",
+                          "description": "Boolean flag indicating connected"
+                        },
+                        "last_upload": {
+                          "type": "string",
+                          "description": "Last Upload"
+                        }
+                      },
+                      "description": "Object containing sharepoint information"
+                    },
+                    "ai_engine": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "description": "Operation status indicator (success, error, warning)"
+                        },
+                        "model_version": {
+                          "type": "string",
+                          "description": "Model Version"
+                        },
+                        "available": {
+                          "type": "boolean",
+                          "description": "Boolean flag indicating available"
+                        }
+                      },
+                      "description": "Object containing ai engine information"
+                    }
+                  },
+                  "description": "Object containing components information"
+                },
+                "health_score": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100,
+                  "description": "Health Score"
+                },
+                "warnings": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Array of warning messages"
+                },
+                "maintenance_mode": {
+                  "type": "boolean",
+                  "description": "Boolean flag indicating maintenance mode"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "System check failed",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                },
+                "failed_components": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Array of failed components items"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ci/projects": {
+      "get": {
+        "summary": "List CI Projects",
+        "description": "Displays all Continuous Improvement projects with PDCA status, severity levels, and priority scores. Shows a comprehensive project overview for pharmaceutical deviation management and investigation tracking.",
+        "operationId": "ListCIProjects",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "List of CI projects",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "total_projects": {
+                  "type": "integer",
+                  "description": "Total number of CI projects in the system"
+                },
+                "projects": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "ci_id": {
+                        "type": "string",
+                        "description": "Unique identifier for the Continuous Improvement project"
+                      },
+                      "created_timestamp": {
+                        "type": "string",
+                        "description": "Timestamp when the record was created"
+                      },
+                      "sample_id": {
+                        "type": "string",
+                        "description": "Laboratory sample identification number"
+                      },
+                      "test_name": {
+                        "type": "string",
+                        "description": "Name of the quality test performed"
+                      },
+                      "severity": {
+                        "type": "string",
+                        "description": "Severity classification (Major/Moderate/Minor)"
+                      },
+                      "pdca_status": {
+                        "type": "string",
+                        "description": "Current PDCA cycle phase (Plan/Do/Check/Act)"
+                      },
+                      "data_source_folder": {
+                        "type": "string",
+                        "description": "SharePoint folder containing source data"
+                      },
+                      "prioritization": {
+                        "type": "object",
+                        "properties": {
+                          "batch_impact": {
+                            "type": "integer",
+                            "description": "Batch Impact"
+                          },
+                          "patient_risk": {
+                            "type": "integer",
+                            "description": "Patient Risk"
+                          },
+                          "regulatory_impact": {
+                            "type": "integer",
+                            "description": "Regulatory Impact"
+                          },
+                          "total_priority": {
+                            "type": "integer",
+                            "description": "Total Priority"
+                          }
+                        },
+                        "description": "Object containing prioritization information"
+                      },
+                      "priority_score": {
+                        "type": "integer",
+                        "description": "Calculated priority score for investigation"
+                      }
+                    }
+                  },
+                  "description": "Array of project objects"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ci/projects/stats": {
+      "get": {
+        "summary": "Get Project Statistics",
+        "description": "Calculates and returns key performance indicators (KPIs) for CI projects including completion rates, on-time percentages, PDCA phase distribution, and severity breakdowns for pharmaceutical quality management dashboards.",
+        "operationId": "GetProjectStats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Project statistics and KPIs",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "timestamp": {
+                  "type": "string",
+                  "description": "ISO 8601 formatted timestamp of the operation"
+                },
+                "kpi_metrics": {
+                  "type": "object",
+                  "properties": {
+                    "total_projects": {
+                      "type": "integer",
+                      "description": "Total number of CI projects in the system"
+                    },
+                    "open_projects": {
+                      "type": "integer",
+                      "description": "Open Projects"
+                    },
+                    "new_24h": {
+                      "type": "integer",
+                      "description": "New 24H"
+                    },
+                    "on_time_percentage": {
+                      "type": "number",
+                      "description": "Timestamp for on time percentage"
+                    },
+                    "completed": {
+                      "type": "integer",
+                      "description": "Number of completed items"
+                    },
+                    "audit_status": {
+                      "type": "string",
+                      "description": "Audit Status"
+                    },
+                    "average_investigation_time": {
+                      "type": "number",
+                      "description": "Timestamp for average investigation time"
+                    },
+                    "success_rate": {
+                      "type": "number",
+                      "description": "Success Rate"
+                    }
+                  },
+                  "description": "Object containing kpi metrics information"
+                },
+                "pdca_breakdown": {
+                  "type": "object",
+                  "properties": {
+                    "Plan": {
+                      "type": "integer",
+                      "description": "Plan"
+                    },
+                    "Do": {
+                      "type": "integer",
+                      "description": "Do"
+                    },
+                    "Check": {
+                      "type": "integer",
+                      "description": "Check"
+                    },
+                    "Act": {
+                      "type": "integer",
+                      "description": "Act"
+                    }
+                  },
+                  "description": "Object containing pdca breakdown information"
+                },
+                "severity_breakdown": {
+                  "type": "object",
+                  "properties": {
+                    "Major": {
+                      "type": "integer",
+                      "description": "Major"
+                    },
+                    "Moderate": {
+                      "type": "integer",
+                      "description": "Moderate"
+                    },
+                    "Minor": {
+                      "type": "integer",
+                      "description": "Minor"
+                    }
+                  },
+                  "description": "Object containing severity breakdown information"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ci/projects/clear": {
+      "post": {
+        "summary": "Clear All Projects",
+        "description": "Removes all CI projects from the in-memory cache. Admin-only operation for system reset or testing purposes. Does not affect SharePoint stored data - use Reload CI History to restore.",
+        "operationId": "ClearAllProjects",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Projects cleared",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/ci/projects/delete": {
+      "post": {
+        "summary": "Delete Specific Projects",
+        "description": "Removes specified CI projects by their IDs from the system cache. Use for cleaning up test data or removing duplicate entries. Maintains audit trail in SharePoint for regulatory compliance.",
+        "operationId": "DeleteProjects",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ci_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "description": "body parameter"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Projects deleted",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/ci/projects/reload": {
+      "post": {
+        "summary": "Reload CI History",
+        "description": "Refreshes all CI project data from SharePoint to ensure current information. Reloads project status, PDCA phases, and investigation updates from the pharmaceutical data management system.",
+        "operationId": "ReloadCIHistory",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Reload results",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "projects_reloaded": {
+                  "type": "integer",
+                  "description": "Number of projects successfully reloaded"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                },
+                "reload_summary": {
+                  "type": "object",
+                  "properties": {
+                    "total_projects": {
+                      "type": "integer",
+                      "description": "Total projects found"
+                    },
+                    "by_severity": {
+                      "type": "object",
+                      "properties": {
+                        "Major": {
+                          "type": "integer",
+                          "description": "Major"
+                        },
+                        "Moderate": {
+                          "type": "integer",
+                          "description": "Moderate"
+                        },
+                        "Minor": {
+                          "type": "integer",
+                          "description": "Minor"
+                        }
+                      },
+                      "description": "Object containing by severity information"
+                    },
+                    "by_pdca_phase": {
+                      "type": "object",
+                      "properties": {
+                        "Plan": {
+                          "type": "integer",
+                          "description": "Plan"
+                        },
+                        "Do": {
+                          "type": "integer",
+                          "description": "Do"
+                        },
+                        "Check": {
+                          "type": "integer",
+                          "description": "Check"
+                        },
+                        "Act": {
+                          "type": "integer",
+                          "description": "Act"
+                        }
+                      },
+                      "description": "Object containing by pdca phase information"
+                    },
+                    "newest_project": {
+                      "type": "object",
+                      "properties": {
+                        "ci_id": {
+                          "type": "string",
+                          "description": "Unique identifier for the Continuous Improvement project"
+                        },
+                        "created_timestamp": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Timestamp when the record was created"
+                        },
+                        "test_name": {
+                          "type": "string",
+                          "description": "Name of the quality test performed"
+                        }
+                      },
+                      "description": "Object containing newest project information"
+                    },
+                    "oldest_project": {
+                      "type": "object",
+                      "properties": {
+                        "ci_id": {
+                          "type": "string",
+                          "description": "Unique identifier for the Continuous Improvement project"
+                        },
+                        "created_timestamp": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Timestamp when the record was created"
+                        },
+                        "test_name": {
+                          "type": "string",
+                          "description": "Name of the quality test performed"
+                        }
+                      },
+                      "description": "Object containing oldest project information"
+                    },
+                    "reload_timestamp": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Timestamp for reload timestamp"
+                    },
+                    "data_source": {
+                      "type": "string",
+                      "example": "SharePoint",
+                      "description": "Data Source"
+                    }
+                  },
+                  "description": "Object containing reload summary information"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "SharePoint connection error",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                },
+                "error": {
+                  "type": "string",
+                  "description": "Detailed error message if operation failed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ci/projects/{ci_id}": {
+      "get": {
+        "summary": "Get CI Project Details",
+        "description": "Retrieves detailed information about a specific CI project, including test results, PDCA phase status, priority scores, and investigation history. Use with specific CI project IDs for detailed analysis.",
+        "operationId": "GetCIProjectDetails",
+        "parameters": [
+          {
+            "name": "ci_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier for the CI project"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detailed CI project information",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "ci_project": {
+                  "type": "object",
+                  "properties": {
+                    "ci_id": {
+                      "type": "string",
+                      "description": "Unique CI project identifier"
+                    },
+                    "created_timestamp": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Timestamp when the record was created"
+                    },
+                    "sample_id": {
+                      "type": "string",
+                      "description": "Laboratory sample identifier"
+                    },
+                    "test_name": {
+                      "type": "string",
+                      "description": "Name of the test that failed"
+                    },
+                    "result_value": {
+                      "type": "number",
+                      "description": "Actual test result value"
+                    },
+                    "expected_range": {
+                      "type": "string",
+                      "description": "Expected range for test"
+                    },
+                    "deviation_type": {
+                      "type": "string",
+                      "description": "Type of deviation (Above/Below)"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "description": "Severity level (Major/Moderate/Minor)"
+                    },
+                    "pdca_status": {
+                      "type": "string",
+                      "description": "Current PDCA phase"
+                    },
+                    "batch_number": {
+                      "type": "string",
+                      "description": "Production batch number"
+                    },
+                    "product_name": {
+                      "type": "string",
+                      "description": "Product name"
+                    },
+                    "data_source_folder": {
+                      "type": "string",
+                      "description": "SharePoint folder name"
+                    },
+                    "prioritization": {
+                      "type": "object",
+                      "properties": {
+                        "batch_impact": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100,
+                          "description": "Batch Impact"
+                        },
+                        "patient_risk": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100,
+                          "description": "Patient Risk"
+                        },
+                        "regulatory_impact": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100,
+                          "description": "Regulatory Impact"
+                        },
+                        "total_priority": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 300,
+                          "description": "Total Priority"
+                        }
+                      },
+                      "description": "Object containing prioritization information"
+                    },
+                    "pdca_history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "phase": {
+                            "type": "string",
+                            "description": "PDCA phase name (Plan, Do, Check, Act)"
+                          },
+                          "timestamp": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "ISO 8601 formatted timestamp of the operation"
+                          },
+                          "action": {
+                            "type": "string",
+                            "description": "Action"
+                          },
+                          "user": {
+                            "type": "string",
+                            "description": "User"
+                          },
+                          "notes": {
+                            "type": "string",
+                            "description": "Additional notes or comments"
+                          }
+                        }
+                      },
+                      "description": "Array of pdca history items"
+                    },
+                    "investigation_plan": {
+                      "type": "object",
+                      "properties": {
+                        "hypothesis": {
+                          "type": "string",
+                          "description": "Hypothesis"
+                        },
+                        "success_criteria": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Array of success criteria items"
+                        },
+                        "timeline": {
+                          "type": "string",
+                          "description": "Timestamp for timeline"
+                        },
+                        "resources_needed": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Array of resources needed items"
+                        }
+                      },
+                      "description": "Object containing investigation plan information"
+                    },
+                    "root_cause_analysis": {
+                      "type": "object",
+                      "properties": {
+                        "hypothesis": {
+                          "type": "string",
+                          "description": "Hypothesis"
+                        },
+                        "confidence_level": {
+                          "type": "number",
+                          "description": "Unique identifier for confidence level"
+                        },
+                        "risk_factors": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Array of risk factors items"
+                        },
+                        "verification_steps": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Array of verification steps items"
+                        }
+                      },
+                      "description": "Object containing root cause analysis information"
+                    }
+                  },
+                  "description": "Object containing ci project information"
+                },
+                "pdca_loaded": {
+                  "type": "boolean",
+                  "description": "Boolean flag indicating pdca loaded"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ci/projects/{ci_id}/analyze": {
+      "post": {
+        "summary": "Analyze CI Project",
+        "description": "Executes detailed AI-powered root cause analysis for a specific CI project. Generates investigation hypotheses, confidence scores, and recommended investigation steps based on pharmaceutical manufacturing data patterns.",
+        "operationId": "AnalyzeCIProject",
+        "parameters": [
+          {
+            "name": "ci_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "CI project ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Analysis results",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/ci/scan-oos-sharepoint": {
+      "post": {
+        "summary": "Scan for OOS Cases",
+        "description": "Automatically scans all SharePoint manufacturing folders for new Out-of-Specification cases. Creates CI projects for unprocessed OOS data with continuous numbering and pharmaceutical compliance tracking.",
+        "operationId": "AnalyzeQualityIssues",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Scan results",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "processed_folders": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "total_ci_projects_created": {
+                  "type": "integer"
+                },
+                "ci_project_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ci/projects/{ci_id}/initialize-plan": {
+      "post": {
+        "summary": "Initialize Plan Phase with AI Tasks",
+        "description": "Generates AI-suggested investigation tasks for the Plan phase based on OOS type and severity. Creates prioritized task list with estimated hours, risk assessments, and pharmaceutical-specific investigation methodology.",
+        "operationId": "InitializePlanPhase",
+        "parameters": [
+          {
+            "name": "ci_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier for the CI project"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Plan phase initialized with AI tasks",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                },
+                "initialization_summary": {
+                  "type": "object",
+                  "properties": {
+                    "ci_id": {
+                      "type": "string",
+                      "description": "Unique identifier for the Continuous Improvement project"
+                    },
+                    "tasks_created": {
+                      "type": "integer",
+                      "description": "Tasks Created"
+                    },
+                    "ai_confidence": {
+                      "type": "number",
+                      "description": "Unique identifier for ai confidence"
+                    },
+                    "based_on": {
+                      "type": "string",
+                      "description": "Based On"
+                    },
+                    "estimated_completion": {
+                      "type": "string",
+                      "description": "Estimated Completion"
+                    },
+                    "risk_assessment": {
+                      "type": "string",
+                      "description": "Risk Assessment"
+                    }
+                  },
+                  "description": "Object containing initialization summary information"
+                },
+                "tasks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {}
+                  },
+                  "description": "Array of task objects"
+                },
+                "task_location": {
+                  "type": "string",
+                  "description": "Task Location"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ci/projects/{ci_id}/complete-plan": {
+      "post": {
+        "summary": "PDCA Complete Plan",
+        "description": "Completes the Plan phase of the PDCA workflow by defining investigation plans and success criteria. Transitions CI projects from the Plan to the Do phase with documented pharmaceutical investigation methodology.",
+        "operationId": "PDCACompletePlan",
+        "parameters": [
+          {
+            "name": "ci_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier for the CI project"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "human_notes": {
+                  "type": "string",
+                  "description": "Human Notes"
+                },
+                "success_criteria": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Array of success criteria items"
+                },
+                "additional_tasks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  },
+                  "description": "Array of additional task objects"
+                },
+                "assigned_to": {
+                  "type": "string",
+                  "description": "Default assignee for new tasks"
+                }
+              },
+              "required": [
+                "human_notes",
+                "success_criteria"
+              ]
+            },
+            "description": "Request body"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Plan phase completed",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                },
+                "phase_transition": {
+                  "type": "object",
+                  "properties": {
+                    "ci_id": {
+                      "type": "string",
+                      "description": "Unique identifier for the Continuous Improvement project"
+                    },
+                    "previous_phase": {
+                      "type": "string",
+                      "description": "Previous Phase"
+                    },
+                    "current_phase": {
+                      "type": "string",
+                      "description": "Current Phase"
+                    },
+                    "transition_timestamp": {
+                      "type": "string",
+                      "description": "Timestamp for transition timestamp"
+                    },
+                    "plan_summary": {
+                      "type": "object",
+                      "properties": {
+                        "duration_days": {
+                          "type": "integer",
+                          "description": "Duration Days"
+                        },
+                        "success_criteria_count": {
+                          "type": "integer",
+                          "description": "Number of success criteria"
+                        },
+                        "ai_suggested_tasks": {
+                          "type": "integer",
+                          "description": "Ai Suggested Tasks"
+                        },
+                        "human_added_tasks": {
+                          "type": "integer",
+                          "description": "Human Added Tasks"
+                        },
+                        "total_tasks": {
+                          "type": "integer",
+                          "description": "Total Tasks"
+                        }
+                      },
+                      "description": "Object containing plan summary information"
+                    }
+                  },
+                  "description": "Object containing phase transition information"
+                },
+                "next_steps": {
+                  "type": "string",
+                  "description": "Suggested next steps in the process"
+                },
+                "all_tasks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {}
+                  },
+                  "description": "Array of all tasks items"
+                },
+                "plan_summary": {
+                  "type": "object",
+                  "properties": {
+                    "duration_days": {
+                      "type": "integer",
+                      "description": "Duration Days"
+                    },
+                    "success_criteria_count": {
+                      "type": "integer",
+                      "description": "Number of success criteria"
+                    },
+                    "ai_suggested_tasks": {
+                      "type": "integer",
+                      "description": "Ai Suggested Tasks"
+                    },
+                    "human_added_tasks": {
+                      "type": "integer",
+                      "description": "Human Added Tasks"
+                    },
+                    "total_tasks": {
+                      "type": "integer",
+                      "description": "Total Tasks"
+                    },
+                    "risk_mitigation_steps": {
+                      "type": "integer",
+                      "description": "Risk Mitigation Steps"
+                    }
+                  },
+                  "description": "Object containing plan summary information"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "SharePoint upload failure (data saved locally)",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                },
+                "sharepoint_status": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "Boolean indicating operation success"
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Array of warning messages"
+                    }
+                  },
+                  "description": "Status of SharePoint operation"
+                },
+                "phase_transition": {
+                  "type": "object",
+                  "properties": {
+                    "current_phase": {
+                      "type": "string",
+                      "description": "Current Phase"
+                    }
+                  },
+                  "description": "Object containing phase transition information"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ci/projects/{ci_id}/complete-do": {
+      "post": {
+        "summary": "PDCA Complete Do",
+        "description": "Completes the Do phase of the PDCA workflow by documenting investigation execution and findings. Transitions CI projects from the Do to the Check phase with investigation results and corrective actions taken. Automatically checks all tasks, if all completed - transitions to Check phase and generates AI report.",
+        "operationId": "PDCACompleteDo",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "ci_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier for the CI project"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "x-ms-summary": "Request Body",
+            "x-ms-visibility": "important",
+            "x-ms-body-name": "requestBody",
+            "schema": {
+              "type": "object",
+              "x-ms-summary": "Complete Do Phase Request",
+              "properties": {
+                "ci_id": {
+                  "type": "string",
+                  "description": "CI project ID (fallback if path parameter is empty - Power Apps compatibility)"
+                },
+                "human_notes": {
+                  "type": "string",
+                  "description": "Human Notes",
+                  "x-ms-summary": "Human Notes"
+                },
+                "investigation_findings": {
+                  "type": "object",
+                  "description": "Detailed investigation findings including root cause and evidence",
+                  "x-ms-summary": "Investigation Findings"
+                },
+                "human_activities_completed": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "List of completed human activities",
+                  "x-ms-summary": "Human Activities Completed"
+                },
+                "return_to_plan": {
+                  "type": "boolean",
+                  "description": "Boolean flag indicating return to plan",
+                  "x-ms-summary": "Return to Plan"
+                },
+                "return_reason": {
+                  "type": "string",
+                  "description": "Return Reason",
+                  "x-ms-summary": "Return Reason"
+                },
+                "user_email": {
+                  "type": "string",
+                  "description": "Email address of the user",
+                  "x-ms-summary": "User Email"
+                }
+              },
+              "required": [
+                "human_notes"
+              ]
+            },
+            "description": "Request body"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Do phase completed successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                },
+                "phase_transition": {
+                  "type": "object",
+                  "properties": {
+                    "ci_id": {
+                      "type": "string",
+                      "description": "Unique identifier for the Continuous Improvement project"
+                    },
+                    "previous_phase": {
+                      "type": "string",
+                      "description": "Previous Phase"
+                    },
+                    "current_phase": {
+                      "type": "string",
+                      "description": "Current Phase"
+                    },
+                    "transition_timestamp": {
+                      "type": "string",
+                      "description": "Timestamp for transition timestamp"
+                    },
+                    "do_summary": {
+                      "type": "object",
+                      "properties": {
+                        "duration_days": {
+                          "type": "integer",
+                          "description": "Duration Days"
+                        },
+                        "tasks_completed": {
+                          "type": "integer",
+                          "description": "Tasks Completed"
+                        },
+                        "evidence_items": {
+                          "type": "integer",
+                          "description": "Unique identifier for evidence items"
+                        },
+                        "corrective_actions": {
+                          "type": "integer",
+                          "description": "Corrective Actions"
+                        }
+                      },
+                      "description": "Object containing do summary information"
+                    }
+                  },
+                  "description": "Object containing phase transition information"
+                },
+                "validation": {
+                  "type": "object",
+                  "properties": {
+                    "all_tasks_complete": {
+                      "type": "boolean",
+                      "description": "Boolean flag indicating all tasks complete"
+                    },
+                    "evidence_sufficient": {
+                      "type": "boolean",
+                      "description": "Unique identifier for evidence sufficient"
+                    },
+                    "ready_for_check": {
+                      "type": "boolean",
+                      "description": "Boolean flag indicating ready for check"
+                    }
+                  },
+                  "description": "Unique identifier for validation"
+                },
+                "next_action": {
+                  "type": "string",
+                  "description": "Next Action"
+                },
+                "do_summary": {
+                  "type": "object",
+                  "properties": {
+                    "duration_days": {
+                      "type": "integer",
+                      "description": "Duration Days"
+                    },
+                    "tasks_completed": {
+                      "type": "integer",
+                      "description": "Tasks Completed"
+                    },
+                    "evidence_items": {
+                      "type": "integer",
+                      "description": "Unique identifier for evidence items"
+                    },
+                    "corrective_actions": {
+                      "type": "integer",
+                      "description": "Corrective Actions"
+                    },
+                    "issues_encountered": {
+                      "type": "integer",
+                      "description": "Number of issues encountered"
+                    },
+                    "success_rate": {
+                      "type": "number",
+                      "description": "Success Rate"
+                    }
+                  },
+                  "description": "Object containing do summary information"
+                },
+                "agent_check": {
+                  "type": "object",
+                  "description": "Agent check result (if automatically triggered)",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "description": "Agent check status"
+                    },
+                    "agent_report": {
+                      "type": "object",
+                      "description": "AI-generated Check phase report"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Cannot complete Do phase - tasks incomplete",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                },
+                "incomplete_tasks": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Array of incomplete tasks items"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "SharePoint upload failure (data saved locally)",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                },
+                "sharepoint_status": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "Boolean indicating operation success"
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Array of warning messages"
+                    }
+                  },
+                  "description": "Status of SharePoint operation"
+                },
+                "phase_transition": {
+                  "type": "object",
+                  "properties": {
+                    "current_phase": {
+                      "type": "string",
+                      "description": "Current Phase"
+                    }
+                  },
+                  "description": "Object containing phase transition information"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ci/projects/{ci_id}/agent-check": {
+      "post": {
+        "summary": "PDCA Agent Check",
+        "description": "Triggers AI agent analysis of investigation results in the Check phase. Automatically assesses success criteria completion and generates recommendations for the Act phase decision-making.",
+        "operationId": "PDCAAgentCheck",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "ci_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier for the CI project"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "x-ms-summary": "Request Body",
+            "x-ms-visibility": "important",
+            "x-ms-body-name": "requestBody",
+            "schema": {
+              "type": "object",
+              "x-ms-summary": "Agent Check Request",
+              "properties": {
+                "ci_id": {
+                  "type": "string",
+                  "description": "CI project ID (fallback if path parameter is empty - Power Apps compatibility)"
+                }
+              }
+            },
+            "description": "Optional request body (can be empty {})"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Agent check results",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                },
+                "agent_report": {
+                  "type": "object",
+                  "properties": {
+                    "report_id": {
+                      "type": "string",
+                      "description": "Unique identifier for report"
+                    },
+                    "generated_at": {
+                      "type": "string",
+                      "description": "Generated At"
+                    },
+                    "ai_assessment": {
+                      "type": "object",
+                      "properties": {
+                        "investigation_quality": {
+                          "type": "string",
+                          "description": "Quality assessment of the investigation"
+                        },
+                        "root_cause_validity": {
+                          "type": "string",
+                          "description": "Validity assessment of identified root cause"
+                        },
+                        "corrective_action_adequacy": {
+                          "type": "string",
+                          "description": "Adequacy of proposed corrective actions"
+                        },
+                        "confidence_score": {
+                          "type": "number",
+                          "description": "AI confidence level in the analysis (0.0 to 1.0)"
+                        }
+                      },
+                      "description": "Object containing ai assessment information"
+                    },
+                    "findings_summary": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Array of findings summary items"
+                    },
+                    "recommendation": {
+                      "type": "string",
+                      "description": "AI-generated recommendation"
+                    },
+                    "report_location": {
+                      "type": "string",
+                      "description": "Report Location"
+                    }
+                  },
+                  "description": "Object containing agent report information"
+                },
+                "ai_assessment": {
+                  "type": "object",
+                  "properties": {
+                    "investigation_quality": {
+                      "type": "string",
+                      "description": "Quality assessment of the investigation"
+                    },
+                    "root_cause_validity": {
+                      "type": "string",
+                      "description": "Validity assessment of identified root cause"
+                    },
+                    "corrective_action_adequacy": {
+                      "type": "string",
+                      "description": "Adequacy of proposed corrective actions"
+                    },
+                    "confidence_score": {
+                      "type": "number",
+                      "description": "AI confidence level in the analysis (0.0 to 1.0)"
+                    },
+                    "completeness_score": {
+                      "type": "number",
+                      "description": "Completeness Score"
+                    },
+                    "risk_assessment": {
+                      "type": "string",
+                      "description": "Risk Assessment"
+                    }
+                  },
+                  "description": "Object containing ai assessment information"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "SharePoint upload failure (data saved locally)",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                },
+                "sharepoint_status": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "Boolean indicating operation success"
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Array of warning messages"
+                    }
+                  },
+                  "description": "Status of SharePoint operation"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ci/projects/{ci_id}/check-report-flat": {
+      "get": {
+        "summary": "Get Check Report (Flat Structure)",
+        "description": "Returns Check phase report with ALL fields at top level - no nesting. Perfect for Power Apps!",
+        "operationId": "GetCheckReportFlat",
+        "parameters": [
+          {
+            "name": "ci_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "CI project ID",
+            "x-ms-summary": "CI Project ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Flat Check report",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {"type": "string", "x-ms-summary": "Status"},
+                "ci_id": {"type": "string", "x-ms-summary": "CI ID"},
+                "report_id": {"type": "string", "x-ms-summary": "Report ID"},
+                "report_timestamp": {"type": "string", "x-ms-summary": "Timestamp"},
+                "report_type": {"type": "string", "x-ms-summary": "Report Type"},
+                "current_phase": {"type": "string", "x-ms-summary": "Current Phase"},
+                "awaiting_decision": {"type": "boolean", "x-ms-summary": "Awaiting Decision"},
+                "test_type": {"type": "string", "x-ms-summary": "Test Type"},
+                "test_name": {"type": "string", "x-ms-summary": "Test Name"},
+                "severity_level": {"type": "string", "x-ms-summary": "Severity Level"},
+                "investigation_summary": {"type": "string", "x-ms-summary": "Investigation Summary"},
+                "overall_status": {"type": "string", "x-ms-summary": "Overall Status"},
+                "investigation_quality": {"type": "string", "x-ms-summary": "Investigation Quality"},
+                "ai_generated": {"type": "boolean", "x-ms-summary": "AI Generated"},
+                "criteria_met_percentage": {"type": "number", "x-ms-summary": "Criteria Met %"},
+                "confidence_score": {"type": "number", "x-ms-summary": "Confidence Score"},
+                "confidence_percentage": {"type": "integer", "x-ms-summary": "Confidence %"},
+                "tasks_completed": {"type": "integer", "x-ms-summary": "Tasks Completed"},
+                "tasks_total": {"type": "integer", "x-ms-summary": "Total Tasks"},
+                "root_cause_primary": {"type": "string", "x-ms-summary": "Root Cause Primary"},
+                "root_cause_factors_text": {"type": "string", "x-ms-summary": "Root Cause Factors"},
+                "corrective_actions_text": {"type": "string", "x-ms-summary": "Corrective Actions"},
+                "preventive_actions_text": {"type": "string", "x-ms-summary": "Preventive Actions"},
+                "recommendations_text": {"type": "string", "x-ms-summary": "Recommendations"},
+                "completed_tasks_text": {"type": "string", "x-ms-summary": "Completed Tasks"},
+                "gmp_compliance": {"type": "string", "x-ms-summary": "GMP Compliance"},
+                "documentation_adequate": {"type": "string", "x-ms-summary": "Documentation Adequate"},
+                "investigation_complete": {"type": "string", "x-ms-summary": "Investigation Complete"},
+                "regulatory_requirements": {"type": "string", "x-ms-summary": "Regulatory Requirements"},
+                "report_summary": {"type": "string", "x-ms-summary": "Report Summary"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ci/projects/{ci_id}/check-report": {
+      "get": {
+        "summary": "Get Check Phase Report",
+        "description": "Retrieves the AI-generated Check phase report with root cause analysis, corrective actions, and preventive measures. Returns success criteria assessment, compliance status, and recommendations for QA review and Act phase decision.",
+        "operationId": "GetCheckPhaseReport",
+        "parameters": [
+          {
+            "name": "ci_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier for the CI project"
+          },
+          {
+            "name": "refresh_pdca",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "description": "Force refresh from SharePoint if true (pass 'true' or 'false')"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Check phase report retrieved successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "ci_id": {
+                  "type": "string",
+                  "description": "Unique identifier for the CI project"
+                },
+                "current_phase": {
+                  "type": "string",
+                  "description": "Current PDCA phase of the project"
+                },
+                "report": {
+                  "type": "object",
+                  "description": "The Check phase agent report",
+                  "properties": {
+                    "report_id": {
+                      "type": "string",
+                      "description": "Unique identifier for the report"
+                    },
+                    "report_timestamp": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When the report was generated"
+                    },
+                    "report_type": {
+                      "type": "string",
+                      "description": "Type of report"
+                    },
+                    "ci_id": {
+                      "type": "string",
+                      "description": "CI project identifier"
+                    },
+                    "project_details": {
+                      "type": "object",
+                      "properties": {
+                        "ci_id": {
+                          "type": "string",
+                          "description": "CI project ID"
+                        },
+                        "test_type": {
+                          "type": "string",
+                          "description": "Type of test that failed"
+                        },
+                        "severity_level": {
+                          "type": "string",
+                          "description": "Severity level (Major/Moderate/Minor)"
+                        },
+                        "investigation_summary": {
+                          "type": "string",
+                          "description": "Summary of the investigation"
+                        }
+                      },
+                      "description": "Project details"
+                    },
+                    "completed_tasks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "task_id": {
+                            "type": "string",
+                            "description": "Task ID"
+                          },
+                          "title": {
+                            "type": "string",
+                            "description": "Task title"
+                          },
+                          "status": {
+                            "type": "string",
+                            "description": "Task status"
+                          },
+                          "completed_timestamp": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "When task was completed"
+                          }
+                        }
+                      },
+                      "description": "List of completed tasks from Do phase"
+                    },
+                    "tasks_summary": {
+                      "type": "object",
+                      "properties": {
+                        "total_completed": {
+                          "type": "integer",
+                          "description": "Number of completed tasks"
+                        },
+                        "total_tasks": {
+                          "type": "integer",
+                          "description": "Total number of tasks"
+                        }
+                      },
+                      "description": "Summary of tasks"
+                    },
+                    "success_criteria_assessment": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "criteria": {
+                            "type": "string",
+                            "description": "Success criteria"
+                          },
+                          "status": {
+                            "type": "string",
+                            "description": "Assessment status (Met/Partially Met/Not Met)"
+                          },
+                          "evidence": {
+                            "type": "string",
+                            "description": "Evidence for assessment"
+                          },
+                          "confidence": {
+                            "type": "number",
+                            "description": "Confidence score"
+                          }
+                        }
+                      },
+                      "description": "Assessment of success criteria"
+                    },
+                    "compliance_status": {
+                      "type": "object",
+                      "description": "GMP compliance status"
+                    },
+                    "overall_status": {
+                      "type": "string",
+                      "description": "Overall investigation status"
+                    },
+                    "recommendations": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "AI-generated recommendations"
+                    },
+                    "next_actions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Suggested next actions"
+                    },
+                    "criteria_met_percentage": {
+                      "type": "number",
+                      "description": "Percentage of criteria met (0-100)"
+                    },
+                    "ai_generated": {
+                      "type": "boolean",
+                      "description": "Whether report was AI-generated"
+                    },
+                    "root_cause_primary": {
+                      "type": "string",
+                      "description": "Primary root cause identified"
+                    },
+                    "root_cause_factors": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "List of contributing factors"
+                    },
+                    "root_cause_areas": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Areas investigated during root cause analysis"
+                    },
+                    "corrective_actions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "OOS-specific corrective actions to address root cause"
+                    },
+                    "preventive_actions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Preventive actions to avoid recurrence"
+                    },
+                    "recommendations_text": {
+                      "type": "string",
+                      "description": "AI recommendations formatted as text for Power Apps display"
+                    },
+                    "corrective_actions_text": {
+                      "type": "string",
+                      "description": "Corrective actions formatted as text for Power Apps display"
+                    },
+                    "preventive_actions_text": {
+                      "type": "string",
+                      "description": "Preventive actions formatted as text for Power Apps display"
+                    },
+                    "root_cause_factors_text": {
+                      "type": "string",
+                      "description": "Root cause factors formatted as text for Power Apps display"
+                    },
+                    "completed_tasks_text": {
+                      "type": "string",
+                      "description": "Completed tasks formatted as text for Power Apps display"
+                    },
+                    "investigation_quality": {
+                      "type": "string",
+                      "description": "Quality assessment of the investigation (Comprehensive/Adequate/Insufficient)"
+                    },
+                    "confidence_score": {
+                      "type": "number",
+                      "description": "AI confidence score (0-1)"
+                    },
+                    "report_summary": {
+                      "type": "string",
+                      "description": "Human-readable summary of the entire report"
+                    }
+                  }
+                },
+                "awaiting_decision": {
+                  "type": "boolean",
+                  "description": "Whether the report is awaiting human decision"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project or report not found",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Error message"
+                },
+                "current_phase": {
+                  "type": "string",
+                  "description": "Current PDCA phase"
+                },
+                "help": {
+                  "type": "string",
+                  "description": "Helpful information about how to generate the report"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Error message"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ci/projects/{ci_id}/update-check-report": {
+      "post": {
+        "summary": "Update Check Phase Report",
+        "description": "Allows human review and editing of the AI-generated Check phase report. Updates are saved to SharePoint with audit trail tracking editor identity and timestamp for GMP compliance documentation.",
+        "operationId": "UpdateCheckReport",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "ci_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier for the CI project"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "x-ms-summary": "Request Body",
+            "x-ms-visibility": "important",
+            "x-ms-body-name": "requestBody",
+            "schema": {
+              "type": "object",
+              "x-ms-summary": "Update Check Report Request",
+              "properties": {
+                "agent_report": {
+                  "type": "object",
+                  "description": "Updated agent report object with all fields",
+                  "properties": {
+                    "report_id": {
+                      "type": "string",
+                      "description": "Report ID"
+                    },
+                    "report_timestamp": {
+                      "type": "string",
+                      "description": "Report timestamp"
+                    },
+                    "report_type": {
+                      "type": "string",
+                      "description": "Report type"
+                    },
+                    "ci_id": {
+                      "type": "string",
+                      "description": "CI project ID"
+                    },
+                    "project_details": {
+                      "type": "object",
+                      "description": "Project details"
+                    },
+                    "completed_tasks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      },
+                      "description": "Array of completed tasks"
+                    },
+                    "tasks_summary": {
+                      "type": "object",
+                      "description": "Tasks summary"
+                    },
+                    "success_criteria_assessment": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      },
+                      "description": "Success criteria assessment"
+                    },
+                    "compliance_status": {
+                      "type": "object",
+                      "description": "Compliance status"
+                    },
+                    "overall_status": {
+                      "type": "string",
+                      "description": "Overall status"
+                    },
+                    "recommendations": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Array of recommendations"
+                    },
+                    "next_actions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Array of next actions"
+                    },
+                    "criteria_met_percentage": {
+                      "type": "number",
+                      "description": "Percentage of criteria met"
+                    },
+                    "human_edited": {
+                      "type": "boolean",
+                      "description": "Flag indicating report was edited by human"
+                    },
+                    "report_edited_by": {
+                      "type": "string",
+                      "description": "Email of user who edited the report"
+                    },
+                    "report_edited_at": {
+                      "type": "string",
+                      "description": "Timestamp when report was edited"
+                    }
+                  }
+                },
+                "useremail": {
+                  "type": "string",
+                  "description": "Email of user updating the report (optional, defaults to unknown@company.com)"
+                },
+                "user_email": {
+                  "type": "string",
+                  "description": "Alternative field for user email"
+                }
+              },
+              "required": [
+                "agent_report"
+              ]
+            },
+            "description": "Request body containing updated agent report"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Check report updated successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                },
+                "updated_by": {
+                  "type": "string",
+                  "description": "Email of user who updated the report"
+                },
+                "updated_at": {
+                  "type": "string",
+                  "description": "Timestamp when report was updated"
+                },
+                "agent_report": {
+                  "type": "object",
+                  "description": "Updated agent report object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - project not in Check phase",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Error message"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Error message"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Error message"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ci/projects/{ci_id}/check-decision": {
+      "post": {
+        "summary": "PDCA Check Phase Decision",
+        "description": "Records QA decision to approve investigation and proceed to Act phase, or return to Plan phase for replanning. Creates immutable audit record in SharePoint for pharmaceutical regulatory compliance.",
+        "operationId": "PDCACheckDecision",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "ci_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier for the CI project"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "x-ms-summary": "Decision Request",
+            "x-ms-visibility": "important",
+            "x-ms-body-name": "requestBody",
+            "schema": {
+              "type": "object",
+              "x-ms-summary": "Check Phase Decision",
+              "properties": {
+                "decision": {
+                  "type": "string",
+                  "description": "Decision: 'approve' to proceed to Act, or 'return_to_plan' to replan investigation",
+                  "x-ms-summary": "Decision",
+                  "x-ms-visibility": "important",
+                  "enum": ["approve", "return_to_plan"]
+                },
+                "notes": {
+                  "type": "string",
+                  "description": "Additional notes or comments",
+                  "x-ms-summary": "Notes",
+                  "x-ms-visibility": "important"
+                },
+                "decided_by": {
+                  "type": "string",
+                  "description": "Name of the person making the decision (for GMP audit trail)",
+                  "x-ms-summary": "Decided By",
+                  "x-ms-visibility": "important"
+                }
+              },
+              "required": [
+                "decision"
+              ]
+            },
+            "description": "Request body with decision and notes"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Decision processed successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                },
+                "decision_summary": {
+                  "type": "object",
+                  "properties": {
+                    "ci_id": {
+                      "type": "string",
+                      "description": "Unique identifier for the Continuous Improvement project"
+                    },
+                    "decision": {
+                      "type": "string",
+                      "description": "Decision made (approve/reject/return)"
+                    },
+                    "decided_by": {
+                      "type": "string",
+                      "description": "Unique identifier for decided by"
+                    },
+                    "decision_timestamp": {
+                      "type": "string",
+                      "description": "Timestamp for decision timestamp"
+                    },
+                    "next_phase": {
+                      "type": "string",
+                      "description": "Next Phase"
+                    }
+                  },
+                  "description": "Object containing decision summary information"
+                },
+                "project_status": {
+                  "type": "object",
+                  "properties": {
+                    "current_phase": {
+                      "type": "string",
+                      "description": "Current Phase"
+                    },
+                    "ready_for_completion": {
+                      "type": "boolean",
+                      "description": "Boolean flag indicating ready for completion"
+                    },
+                    "all_criteria_met": {
+                      "type": "boolean",
+                      "description": "Boolean flag indicating all criteria met"
+                    }
+                  },
+                  "description": "Object containing project status information"
+                },
+                "audit_record": {
+                  "type": "object",
+                  "properties": {
+                    "decision_id": {
+                      "type": "string",
+                      "description": "Unique identifier for decision"
+                    },
+                    "saved_to_sharepoint": {
+                      "type": "boolean",
+                      "description": "Boolean flag indicating saved to sharepoint"
+                    },
+                    "immutable_record": {
+                      "type": "boolean",
+                      "description": "Boolean flag indicating immutable record"
+                    }
+                  },
+                  "description": "Object containing audit record information"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "SharePoint upload failure (data saved locally)",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                },
+                "sharepoint_status": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "Boolean indicating operation success"
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Array of warning messages"
+                    }
+                  },
+                  "description": "Status of SharePoint operation"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ci/projects/{ci_id}/complete-act": {
+      "post": {
+        "summary": "PDCA Complete Act",
+        "description": "Completes the Act phase with a QA decision to complete the investigation or return to the Do phase. Finalizes PDCA cycle with documented corrective actions and preventive measures implementation.",
+        "operationId": "PDCACompleteAct",
+        "parameters": [
+          {
+            "name": "ci_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier for the CI project"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CI Project completed successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                },
+                "completion_summary": {
+                  "type": "object",
+                  "properties": {
+                    "ci_id": {
+                      "type": "string",
+                      "description": "Unique identifier for the Continuous Improvement project"
+                    },
+                    "final_status": {
+                      "type": "string",
+                      "description": "Final Status"
+                    },
+                    "completion_timestamp": {
+                      "type": "string",
+                      "description": "Timestamp for completion timestamp"
+                    },
+                    "total_investigation_days": {
+                      "type": "integer",
+                      "description": "Total Investigation Days"
+                    },
+                    "phases_summary": {
+                      "type": "object",
+                      "properties": {
+                        "Plan": {
+                          "type": "object",
+                          "properties": {
+                            "days": {
+                              "type": "integer",
+                              "description": "Days"
+                            },
+                            "status": {
+                              "type": "string",
+                              "description": "Operation status indicator (success, error, warning)"
+                            }
+                          },
+                          "description": "Object containing Plan information"
+                        },
+                        "Do": {
+                          "type": "object",
+                          "properties": {
+                            "days": {
+                              "type": "integer",
+                              "description": "Days"
+                            },
+                            "status": {
+                              "type": "string",
+                              "description": "Operation status indicator (success, error, warning)"
+                            }
+                          },
+                          "description": "Object containing Do information"
+                        },
+                        "Check": {
+                          "type": "object",
+                          "properties": {
+                            "days": {
+                              "type": "number",
+                              "description": "Days"
+                            },
+                            "status": {
+                              "type": "string",
+                              "description": "Operation status indicator (success, error, warning)"
+                            }
+                          },
+                          "description": "Object containing Check information"
+                        },
+                        "Act": {
+                          "type": "object",
+                          "properties": {
+                            "days": {
+                              "type": "number",
+                              "description": "Days"
+                            },
+                            "status": {
+                              "type": "string",
+                              "description": "Operation status indicator (success, error, warning)"
+                            }
+                          },
+                          "description": "Object containing Act information"
+                        }
+                      },
+                      "description": "Object containing phases summary information"
+                    }
+                  },
+                  "description": "Object containing completion summary information"
+                },
+                "investigation_metrics": {
+                  "type": "object",
+                  "properties": {
+                    "total_tasks": {
+                      "type": "integer",
+                      "description": "Total Tasks"
+                    },
+                    "tasks_completed": {
+                      "type": "integer",
+                      "description": "Tasks Completed"
+                    },
+                    "success_rate": {
+                      "type": "string",
+                      "description": "Success Rate"
+                    },
+                    "on_time_completion": {
+                      "type": "boolean",
+                      "description": "Timestamp for on time completion"
+                    }
+                  },
+                  "description": "Object containing investigation metrics information"
+                },
+                "final_report": {
+                  "type": "object",
+                  "properties": {
+                    "sharepoint_location": {
+                      "type": "string",
+                      "description": "Sharepoint Location"
+                    },
+                    "report_generated": {
+                      "type": "boolean",
+                      "description": "Boolean flag indicating report generated"
+                    },
+                    "includes_all_phases": {
+                      "type": "boolean",
+                      "description": "Boolean flag indicating includes all phases"
+                    }
+                  },
+                  "description": "Object containing final report information"
+                },
+                "lessons_learned": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Array of lessons learned items"
+                },
+                "phases_summary": {
+                  "type": "object",
+                  "properties": {
+                    "Plan": {
+                      "type": "object",
+                      "properties": {
+                        "days": {
+                          "type": "integer",
+                          "description": "Days"
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "Operation status indicator (success, error, warning)"
+                        },
+                        "completion_percentage": {
+                          "type": "number",
+                          "description": "Completion Percentage"
+                        }
+                      },
+                      "description": "Object containing Plan information"
+                    },
+                    "Do": {
+                      "type": "object",
+                      "properties": {
+                        "days": {
+                          "type": "integer",
+                          "description": "Days"
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "Operation status indicator (success, error, warning)"
+                        },
+                        "completion_percentage": {
+                          "type": "number",
+                          "description": "Completion Percentage"
+                        }
+                      },
+                      "description": "Object containing Do information"
+                    },
+                    "Check": {
+                      "type": "object",
+                      "properties": {
+                        "days": {
+                          "type": "number",
+                          "description": "Days"
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "Operation status indicator (success, error, warning)"
+                        },
+                        "completion_percentage": {
+                          "type": "number",
+                          "description": "Completion Percentage"
+                        }
+                      },
+                      "description": "Object containing Check information"
+                    },
+                    "Act": {
+                      "type": "object",
+                      "properties": {
+                        "days": {
+                          "type": "number",
+                          "description": "Days"
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "Operation status indicator (success, error, warning)"
+                        },
+                        "completion_percentage": {
+                          "type": "number",
+                          "description": "Completion Percentage"
+                        }
+                      },
+                      "description": "Object containing Act information"
+                    }
+                  },
+                  "description": "Object containing phases summary information"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "SharePoint upload failure (data saved locally)",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                },
+                "sharepoint_status": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "Boolean indicating operation success"
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Array of warning messages"
+                    }
+                  },
+                  "description": "Status of SharePoint operation"
+                },
+                "phase_transition": {
+                  "type": "object",
+                  "properties": {
+                    "ci_id": {
+                      "type": "string",
+                      "description": "Unique identifier for the Continuous Improvement project"
+                    },
+                    "current_phase": {
+                      "type": "string",
+                      "description": "Current Phase"
+                    }
+                  },
+                  "description": "Object containing phase transition information"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ci/projects/{ci_id}/add-note": {
+      "post": {
+        "summary": "Add Note to Current Phase",
+        "description": "Adds timestamped notes and observations to the current PDCA phase. Supports documentation of investigation findings, team communications, and compliance observations with author tracking.",
+        "operationId": "AddPhaseNote",
+        "parameters": [
+          {
+            "name": "ci_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier for the CI project"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "note": {
+                  "type": "string",
+                  "description": "Note"
+                },
+                "author": {
+                  "type": "string",
+                  "description": "User who created or authored the item"
+                },
+                "action_type": {
+                  "type": "string",
+                  "description": "Action Type"
+                }
+              },
+              "required": [
+                "note",
+                "author"
+              ]
+            },
+            "description": "Request body"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Note added successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                },
+                "note": {
+                  "type": "object",
+                  "properties": {
+                    "timestamp": {
+                      "type": "string",
+                      "description": "ISO 8601 formatted timestamp of the operation"
+                    },
+                    "author": {
+                      "type": "string",
+                      "description": "User who created or authored the item"
+                    },
+                    "note": {
+                      "type": "string",
+                      "description": "Note"
+                    },
+                    "action": {
+                      "type": "string",
+                      "description": "Action"
+                    }
+                  },
+                  "description": "Object containing note information"
+                },
+                "total_notes": {
+                  "type": "integer",
+                  "description": "Total Notes"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "SharePoint upload failure (data saved locally)",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                },
+                "sharepoint_status": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "Boolean indicating operation success"
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Array of warning messages"
+                    }
+                  },
+                  "description": "Status of SharePoint operation"
+                },
+                "note_details": {
+                  "type": "object",
+                  "properties": {
+                    "sharepoint_updated": {
+                      "type": "boolean",
+                      "description": "Timestamp for sharepoint updated"
+                    }
+                  },
+                  "description": "Object containing note details information"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ci/projects/{ci_id}/pdca-status": {
+      "get": {
+        "summary": "Get PDCA Status",
+        "description": "Returns the current PDCA phase status for a specific CI project. Quick lookup for determining investigation progress and next required actions in the pharmaceutical quality workflow.",
+        "operationId": "GetPDCAStatus",
+        "parameters": [
+          {
+            "name": "ci_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "CI project ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDCA status",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string"
+                },
+                "current_phase": {
+                  "type": "string"
+                },
+                "ci_id": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pdca/workflow": {
+      "get": {
+        "summary": "PDCA Workflow Management",
+        "description": "Displays a comprehensive PDCA workflow dashboard, showing the distribution of CI projects by phase. Provides workflow guidance and human attention requirements for pharmaceutical deviation management.",
+        "operationId": "PDCAWorkflowManagement",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "PDCA workflow dashboard",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "workflow_overview": {
+                  "type": "object",
+                  "properties": {
+                    "total_active_investigations": {
+                      "type": "integer",
+                      "description": "Total Active Investigations"
+                    },
+                    "total_completed": {
+                      "type": "integer",
+                      "description": "Total Completed"
+                    },
+                    "by_phase": {
+                      "type": "object",
+                      "properties": {
+                        "Plan": {
+                          "type": "integer",
+                          "description": "Plan"
+                        },
+                        "Do": {
+                          "type": "integer",
+                          "description": "Do"
+                        },
+                        "Check": {
+                          "type": "integer",
+                          "description": "Check"
+                        },
+                        "Act": {
+                          "type": "integer",
+                          "description": "Act"
+                        }
+                      },
+                      "description": "Object containing by phase information"
+                    },
+                    "workflow_metrics": {
+                      "type": "object",
+                      "properties": {
+                        "average_completion_time": {
+                          "type": "string",
+                          "description": "Timestamp for average completion time"
+                        },
+                        "on_time_percentage": {
+                          "type": "number",
+                          "description": "Timestamp for on time percentage"
+                        },
+                        "overdue_tasks": {
+                          "type": "integer",
+                          "description": "Overdue Tasks"
+                        },
+                        "pending_approvals": {
+                          "type": "integer",
+                          "description": "Pending Approvals"
+                        }
+                      },
+                      "description": "Object containing workflow metrics information"
+                    },
+                    "bottlenecks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "phase": {
+                            "type": "string",
+                            "description": "PDCA phase name (Plan, Do, Check, Act)"
+                          },
+                          "project_count": {
+                            "type": "integer",
+                            "description": "Number of project"
+                          },
+                          "average_days_stuck": {
+                            "type": "number",
+                            "description": "Average Days Stuck"
+                          }
+                        }
+                      },
+                      "description": "Array of bottlenecks items"
+                    },
+                    "recent_completions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "ci_id": {
+                            "type": "string",
+                            "description": "Unique identifier for the Continuous Improvement project"
+                          },
+                          "test_name": {
+                            "type": "string",
+                            "description": "Name of the quality test performed"
+                          },
+                          "completed_date": {
+                            "type": "string",
+                            "description": "Timestamp for completed date"
+                          },
+                          "total_days": {
+                            "type": "integer",
+                            "description": "Total Days"
+                          }
+                        }
+                      },
+                      "description": "Array of recent completions items"
+                    }
+                  },
+                  "description": "Object containing workflow overview information"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pdca/summary": {
+      "get": {
+        "summary": "PDCA Summary",
+        "description": "Provides aggregated summary of all CI projects grouped by PDCA phase. Returns counts and status overview for pharmaceutical quality management dashboard and team workload planning.",
+        "operationId": "GetPDCASummary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "PDCA summary",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string"
+                },
+                "total_projects": {
+                  "type": "integer"
+                },
+                "pdca_status_summary": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ci/projects/{ci_id}/tasks": {
+      "get": {
+        "summary": "Get Project Tasks",
+        "description": "Retrieves all investigation tasks for a CI project with status, assignee, priority, and due dates. Supports filtering by phase and status for pharmaceutical investigation task management.",
+        "operationId": "GetProjectTasks",
+        "parameters": [
+          {
+            "name": "ci_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier for the CI project"
+          },
+          {
+            "name": "phase",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "description": "phase value"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "description": "status value"
+          },
+          {
+            "name": "include_cancelled",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "description": "Include cancelled tasks if true (pass 'true' or 'false')"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of project tasks",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "ci_id": {
+                  "type": "string",
+                  "description": "Unique identifier for the Continuous Improvement project"
+                },
+                "total_tasks": {
+                  "type": "integer",
+                  "description": "Total Tasks"
+                },
+                "tasks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "task_id": {
+                        "type": "string",
+                        "description": "Unique identifier for the task within the project"
+                      },
+                      "title": {
+                        "type": "string",
+                        "description": "Title or name of the item"
+                      },
+                      "description": {
+                        "type": "string",
+                        "description": "Detailed description of the item"
+                      },
+                      "created_by": {
+                        "type": "string",
+                        "description": "Created By"
+                      },
+                      "created_timestamp": {
+                        "type": "string",
+                        "description": "Timestamp when the record was created"
+                      },
+                      "phase_added": {
+                        "type": "string",
+                        "description": "Phase Added"
+                      },
+                      "phase_location": {
+                        "type": "string",
+                        "description": "Phase Location"
+                      },
+                      "current_phase": {
+                        "type": "string",
+                        "description": "Current Phase"
+                      },
+                      "status": {
+                        "type": "string",
+                        "description": "Operation status indicator (success, error, warning)"
+                      },
+                      "assigned_to": {
+                        "type": "string",
+                        "description": "User assigned to complete the task"
+                      },
+                      "due_date": {
+                        "type": "string",
+                        "description": "Due date for task completion"
+                      },
+                      "is_overdue": {
+                        "type": "boolean",
+                        "description": "Boolean indicating if the task is overdue"
+                      },
+                      "is_original": {
+                        "type": "boolean",
+                        "description": "Boolean flag indicating is original"
+                      },
+                      "priority": {
+                        "type": "string",
+                        "description": "Task priority level (High/Medium/Low)"
+                      },
+                      "estimated_hours": {
+                        "type": "number",
+                        "description": "Estimated hours to complete the task"
+                      },
+                      "ai_suggested": {
+                        "type": "boolean",
+                        "description": "Boolean flag indicating ai suggested"
+                      },
+                      "confidence_score": {
+                        "type": "number",
+                        "description": "AI confidence level in the analysis (0.0 to 1.0)"
+                      },
+                      "source": {
+                        "type": "string",
+                        "description": "Source"
+                      },
+                      "dependencies": {
+                        "type": "string",
+                        "description": "Dependencies"
+                      },
+                      "is_ai_generated": {
+                        "type": "boolean",
+                        "description": "Boolean flag indicating is ai generated"
+                      },
+                      "comments": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "comment_id": {
+                              "type": "string",
+                              "description": "Unique identifier for comment"
+                            },
+                            "text": {
+                              "type": "string",
+                              "description": "Text"
+                            },
+                            "timestamp": {
+                              "type": "string",
+                              "description": "ISO 8601 formatted timestamp of the operation"
+                            },
+                            "type": {
+                              "type": "string",
+                              "description": "Type"
+                            },
+                            "author": {
+                              "type": "string",
+                              "description": "User who created or authored the item"
+                            }
+                          }
+                        },
+                        "description": "Array of comment objects"
+                      },
+                      "history": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "action": {
+                              "type": "string",
+                              "description": "Action"
+                            },
+                            "timestamp": {
+                              "type": "string",
+                              "description": "ISO 8601 formatted timestamp of the operation"
+                            },
+                            "user": {
+                              "type": "string",
+                              "description": "User"
+                            },
+                            "details": {
+                              "type": "object",
+                              "description": "Object containing details information"
+                            }
+                          }
+                        },
+                        "description": "Array of historical events"
+                      }
+                    }
+                  },
+                  "description": "Array of task objects"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Add Task to Project (Plan Phase Only)",
+        "description": "Creates a new investigation task with title, description, priority, assignee, and due date. Tasks can ONLY be added during Plan phase - returns error 400 if project is in Do/Check/Act phase. Use 'return_to_plan' in Check phase to add more tasks.",
+        "operationId": "AddProjectTask",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "ci_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier for the CI project"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "description": "Title or name of the item",
+                  "x-ms-summary": "Task Title",
+                  "x-ms-visibility": "important"
+                },
+                "description": {
+                  "type": "string",
+                  "description": "Detailed description of the item",
+                  "x-ms-summary": "Task Description",
+                  "x-ms-visibility": "important"
+                },
+                "estimated_hours": {
+                  "type": "number",
+                  "description": "Estimated hours to complete the task",
+                  "x-ms-summary": "Estimated Hours",
+                  "x-ms-visibility": "advanced",
+                  "default": 8
+                },
+                "assigned_to": {
+                  "type": "string",
+                  "description": "User assigned to complete the task",
+                  "x-ms-summary": "Assigned To",
+                  "x-ms-visibility": "important",
+                  "default": "Investigation Team"
+                },
+                "priority": {
+                  "type": "string",
+                  "description": "Task priority level (High/Medium/Low)",
+                  "x-ms-summary": "Priority",
+                  "x-ms-visibility": "important",
+                  "enum": [
+                    "High",
+                    "Medium",
+                    "Low"
+                  ],
+                  "default": "Medium"
+                },
+                "due_date": {
+                  "type": "string",
+                  "description": "Due date for task completion",
+                  "x-ms-summary": "Due Date",
+                  "x-ms-visibility": "advanced",
+                  "format": "date"
+                }
+              },
+              "required": [
+                "title",
+                "description"
+              ]
+            },
+            "description": "Task Details"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Task created successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                },
+                "task": {
+                  "type": "object",
+                  "properties": {
+                    "task_id": {
+                      "type": "string",
+                      "description": "Unique identifier for the task within the project"
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Title or name of the item"
+                    },
+                    "description": {
+                      "type": "string",
+                      "description": "Detailed description of the item"
+                    },
+                    "created_by": {
+                      "type": "string",
+                      "description": "Created By"
+                    },
+                    "created_timestamp": {
+                      "type": "string",
+                      "description": "Timestamp when the record was created"
+                    },
+                    "phase_added": {
+                      "type": "string",
+                      "description": "Phase Added"
+                    },
+                    "phase_location": {
+                      "type": "string",
+                      "description": "Phase Location"
+                    },
+                    "current_phase": {
+                      "type": "string",
+                      "description": "Current Phase"
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "Operation status indicator (success, error, warning)"
+                    },
+                    "assigned_to": {
+                      "type": "string",
+                      "description": "User assigned to complete the task"
+                    },
+                    "due_date": {
+                      "type": "string",
+                      "description": "Due date for task completion"
+                    },
+                    "is_overdue": {
+                      "type": "boolean",
+                      "description": "Boolean indicating if the task is overdue"
+                    },
+                    "is_original": {
+                      "type": "boolean",
+                      "description": "Boolean flag indicating is original"
+                    },
+                    "priority": {
+                      "type": "string",
+                      "description": "Task priority level (High/Medium/Low)"
+                    },
+                    "estimated_hours": {
+                      "type": "number",
+                      "description": "Estimated hours to complete the task"
+                    },
+                    "ai_suggested": {
+                      "type": "boolean",
+                      "description": "Boolean flag indicating ai suggested"
+                    },
+                    "confidence_score": {
+                      "type": "number",
+                      "description": "AI confidence level in the analysis (0.0 to 1.0)"
+                    },
+                    "source": {
+                      "type": "string",
+                      "description": "Source"
+                    },
+                    "dependencies": {
+                      "type": "string",
+                      "description": "Dependencies"
+                    },
+                    "is_ai_generated": {
+                      "type": "boolean",
+                      "description": "Boolean flag indicating is ai generated"
+                    },
+                    "comments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "comment_id": {
+                            "type": "string",
+                            "description": "Unique identifier for comment"
+                          },
+                          "text": {
+                            "type": "string",
+                            "description": "Text"
+                          },
+                          "timestamp": {
+                            "type": "string",
+                            "description": "ISO 8601 formatted timestamp of the operation"
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "Type"
+                          },
+                          "author": {
+                            "type": "string",
+                            "description": "User who created or authored the item"
+                          }
+                        }
+                      },
+                      "description": "Array of comment objects"
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "action": {
+                            "type": "string",
+                            "description": "Action"
+                          },
+                          "timestamp": {
+                            "type": "string",
+                            "description": "ISO 8601 formatted timestamp of the operation"
+                          },
+                          "user": {
+                            "type": "string",
+                            "description": "User"
+                          },
+                          "details": {
+                            "type": "object",
+                            "description": "Object containing details information"
+                          }
+                        }
+                      },
+                      "description": "Array of historical events"
+                    }
+                  },
+                  "description": "Object containing task information"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ci/projects/{ci_id}/tasks/{task_id}": {
+      "post": {
+        "summary": "Update Task",
+        "description": "Modifies existing task properties including title, description, status, assignee, and priority. Records change history for audit trail compliance in pharmaceutical investigations.",
+        "operationId": "UpdateProjectTask",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "ci_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier for the CI project"
+          },
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier for the task"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "description": "Title or name of the item",
+                  "x-ms-summary": "Task Title"
+                },
+                "description": {
+                  "type": "string",
+                  "description": "Detailed description of the item",
+                  "x-ms-summary": "Task Description"
+                },
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)",
+                  "x-ms-summary": "Status",
+                  "enum": [
+                    "pending",
+                    "in_progress",
+                    "completed",
+                    "cancelled"
+                  ]
+                },
+                "assigned_to": {
+                  "type": "string",
+                  "description": "User assigned to complete the task",
+                  "x-ms-summary": "Assigned To"
+                },
+                "priority": {
+                  "type": "string",
+                  "description": "Task priority level (High/Medium/Low)",
+                  "x-ms-summary": "Priority",
+                  "enum": [
+                    "High",
+                    "Medium",
+                    "Low"
+                  ]
+                },
+                "due_date": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "Due date for task completion",
+                  "x-ms-summary": "Due Date"
+                },
+                "estimated_hours": {
+                  "type": "number",
+                  "description": "Estimated hours to complete the task",
+                  "x-ms-summary": "Estimated Hours"
+                },
+                "updated_by": {
+                  "type": "string",
+                  "description": "Timestamp for updated by",
+                  "x-ms-summary": "Updated By"
+                }
+              },
+              "required": [
+                "title",
+                "description"
+              ]
+            },
+            "description": "Task Updates"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Task updated successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                },
+                "saved_to": {
+                  "type": "string",
+                  "description": "Saved To"
+                },
+                "task": {
+                  "type": "object",
+                  "properties": {
+                    "task_id": {
+                      "type": "string",
+                      "description": "Unique identifier for the task within the project"
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Title or name of the item"
+                    },
+                    "description": {
+                      "type": "string",
+                      "description": "Detailed description of the item"
+                    },
+                    "created_by": {
+                      "type": "string",
+                      "description": "Created By"
+                    },
+                    "created_timestamp": {
+                      "type": "string",
+                      "description": "Timestamp when the record was created"
+                    },
+                    "phase_added": {
+                      "type": "string",
+                      "description": "Phase Added"
+                    },
+                    "phase_location": {
+                      "type": "string",
+                      "description": "Phase Location"
+                    },
+                    "current_phase": {
+                      "type": "string",
+                      "description": "Current Phase"
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "Operation status indicator (success, error, warning)"
+                    },
+                    "assigned_to": {
+                      "type": "string",
+                      "description": "User assigned to complete the task"
+                    },
+                    "due_date": {
+                      "type": "string",
+                      "description": "Due date for task completion"
+                    },
+                    "is_overdue": {
+                      "type": "boolean",
+                      "description": "Boolean indicating if the task is overdue"
+                    },
+                    "is_original": {
+                      "type": "boolean",
+                      "description": "Boolean flag indicating is original"
+                    },
+                    "priority": {
+                      "type": "string",
+                      "description": "Task priority level (High/Medium/Low)"
+                    },
+                    "estimated_hours": {
+                      "type": "number",
+                      "description": "Estimated hours to complete the task"
+                    },
+                    "ai_suggested": {
+                      "type": "boolean",
+                      "description": "Boolean flag indicating ai suggested"
+                    },
+                    "confidence_score": {
+                      "type": "number",
+                      "description": "AI confidence level in the analysis (0.0 to 1.0)"
+                    },
+                    "source": {
+                      "type": "string",
+                      "description": "Source"
+                    },
+                    "dependencies": {
+                      "type": "string",
+                      "description": "Dependencies"
+                    },
+                    "is_ai_generated": {
+                      "type": "boolean",
+                      "description": "Boolean flag indicating is ai generated"
+                    },
+                    "comments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "comment_id": {
+                            "type": "string",
+                            "description": "Unique identifier for comment"
+                          },
+                          "text": {
+                            "type": "string",
+                            "description": "Text"
+                          },
+                          "timestamp": {
+                            "type": "string",
+                            "description": "ISO 8601 formatted timestamp of the operation"
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "Type"
+                          },
+                          "author": {
+                            "type": "string",
+                            "description": "User who created or authored the item"
+                          }
+                        }
+                      },
+                      "description": "Array of comment objects"
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "action": {
+                            "type": "string",
+                            "description": "Action"
+                          },
+                          "timestamp": {
+                            "type": "string",
+                            "description": "ISO 8601 formatted timestamp of the operation"
+                          },
+                          "user": {
+                            "type": "string",
+                            "description": "User"
+                          },
+                          "details": {
+                            "type": "object",
+                            "description": "Object containing details information"
+                          }
+                        }
+                      },
+                      "description": "Array of historical events"
+                    }
+                  },
+                  "description": "Object containing task information"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ci/projects/{ci_id}/tasks/{task_id}/cancel": {
+      "post": {
+        "summary": "Cancel Task (Audit Trail Preserved)",
+        "description": "Marks task as cancelled with reason documentation while preserving audit trail. GMP-compliant alternative to deletion that maintains investigation history for regulatory review.",
+        "operationId": "CancelTask",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "ci_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier for the CI project"
+          },
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier for the task"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "description": "Request body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "useremail": {
+                  "type": "string",
+                  "description": "User email address"
+                },
+                "reason": {
+                  "type": "string",
+                  "description": "Cancellation reason",
+                  "default": "Task no longer needed"
+                }
+              },
+              "required": ["useremail", "reason"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Task cancelled successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                },
+                  "task_cancellation": {
+                    "type": "object",
+                    "properties": {
+                      "ci_id": {
+                        "type": "string",
+                        "description": "Unique identifier for the CI project"
+                      },
+                      "task_id": {
+                        "type": "string",
+                        "description": "Unique identifier for the task within the project"
+                      },
+                    "task_title": {
+                      "type": "string",
+                      "description": "Task Title"
+                    },
+                    "cancelled_by": {
+                      "type": "string",
+                      "description": "Email of user who cancelled"
+                    },
+                    "cancelled_by_name": {
+                      "type": "string",
+                      "description": "Full name of user who cancelled"
+                    },
+                    "cancelled_by_id": {
+                      "type": "string",
+                      "description": "User ID of person who cancelled"
+                    },
+                    "cancelled_at": {
+                      "type": "string",
+                      "description": "Cancelled At"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "description": "Reason or justification for the action"
+                    },
+                    "audit_recorded": {
+                      "type": "boolean",
+                      "description": "Boolean indicating if action was recorded for audit"
+                    }
+                  },
+                  "description": "Object containing task cancellation information"
+                },
+                "important_note": {
+                  "type": "string",
+                  "description": "Important Note"
+                },
+                "visibility": {
+                  "type": "string",
+                  "description": "Visibility"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Cancellation reason required",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ci/projects/{ci_id}/tasks/{task_id}/complete": {
+      "post": {
+        "summary": "Complete Task",
+        "description": "Marks investigation task as completed with actual hours, completion notes, and evidence files. Updates task status and triggers Do phase completion check for PDCA workflow progression.",
+        "operationId": "CompleteTask",
+        "parameters": [
+          {
+            "name": "ci_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier for the CI project"
+          },
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier for the task"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "actual_hours": {
+                  "type": "number",
+                  "description": "Actual hours taken to complete the task"
+                },
+                "notes": {
+                  "type": "string",
+                  "description": "Additional notes or comments"
+                },
+                "evidence_files": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Unique identifier for evidence files"
+                },
+                "overdue_reason": {
+                  "type": "string",
+                  "description": "Overdue Reason"
+                },
+                "completed_by": {
+                  "type": "string",
+                  "description": "Completed By"
+                }
+              },
+              "required": [
+                "completed_by"
+              ]
+            },
+            "description": "Request body"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Task completed successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                },
+                "task": {
+                  "type": "object",
+                  "properties": {
+                    "task_id": {
+                      "type": "string",
+                      "description": "Unique identifier for the task within the project"
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Title or name of the item"
+                    },
+                    "description": {
+                      "type": "string",
+                      "description": "Detailed description of the item"
+                    },
+                    "created_by": {
+                      "type": "string",
+                      "description": "Created By"
+                    },
+                    "created_timestamp": {
+                      "type": "string",
+                      "description": "Timestamp when the record was created"
+                    },
+                    "phase_added": {
+                      "type": "string",
+                      "description": "Phase Added"
+                    },
+                    "phase_location": {
+                      "type": "string",
+                      "description": "Phase Location"
+                    },
+                    "current_phase": {
+                      "type": "string",
+                      "description": "Current Phase"
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "Operation status indicator (success, error, warning)"
+                    },
+                    "assigned_to": {
+                      "type": "string",
+                      "description": "User assigned to complete the task"
+                    },
+                    "due_date": {
+                      "type": "string",
+                      "description": "Due date for task completion"
+                    },
+                    "is_overdue": {
+                      "type": "boolean",
+                      "description": "Boolean indicating if the task is overdue"
+                    },
+                    "is_original": {
+                      "type": "boolean",
+                      "description": "Boolean flag indicating is original"
+                    },
+                    "priority": {
+                      "type": "string",
+                      "description": "Task priority level (High/Medium/Low)"
+                    },
+                    "estimated_hours": {
+                      "type": "number",
+                      "description": "Estimated hours to complete the task"
+                    },
+                    "ai_suggested": {
+                      "type": "boolean",
+                      "description": "Boolean flag indicating ai suggested"
+                    },
+                    "confidence_score": {
+                      "type": "number",
+                      "description": "AI confidence level in the analysis (0.0 to 1.0)"
+                    },
+                    "source": {
+                      "type": "string",
+                      "description": "Source"
+                    },
+                    "dependencies": {
+                      "type": "string",
+                      "description": "Dependencies"
+                    },
+                    "is_ai_generated": {
+                      "type": "boolean",
+                      "description": "Boolean flag indicating is ai generated"
+                    },
+                    "comments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "comment_id": {
+                            "type": "string",
+                            "description": "Unique identifier for comment"
+                          },
+                          "text": {
+                            "type": "string",
+                            "description": "Text"
+                          },
+                          "timestamp": {
+                            "type": "string",
+                            "description": "ISO 8601 formatted timestamp of the operation"
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "Type"
+                          },
+                          "author": {
+                            "type": "string",
+                            "description": "User who created or authored the item"
+                          }
+                        }
+                      },
+                      "description": "Array of comment objects"
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "action": {
+                            "type": "string",
+                            "description": "Action"
+                          },
+                          "timestamp": {
+                            "type": "string",
+                            "description": "ISO 8601 formatted timestamp of the operation"
+                          },
+                          "user": {
+                            "type": "string",
+                            "description": "User"
+                          },
+                          "details": {
+                            "type": "object",
+                            "description": "Object containing details information"
+                          }
+                        }
+                      },
+                      "description": "Array of historical events"
+                    }
+                  },
+                  "description": "Object containing task information"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ci/projects/{ci_id}/tasks/{task_id}/submit-for-review": {
+      "post": {
+        "summary": "Submit Task for Review/Approval",
+        "description": "Submits completed investigation task for QA review with completion notes and evidence attachments. Initiates approval workflow required for pharmaceutical GMP compliance documentation.",
+        "operationId": "SubmitTaskForReview",
+        "parameters": [
+          {
+            "name": "ci_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier for the CI project"
+          },
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier for the task"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "user_email": {
+                  "type": "string",
+                  "description": "Email address of the user"
+                },
+                "completion_notes": {
+                  "type": "string",
+                  "description": "Notes provided upon task completion"
+                },
+                "actual_hours": {
+                  "type": "number",
+                  "description": "Actual hours taken to complete the task"
+                },
+                "evidence_attached": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Unique identifier for evidence attached"
+                },
+                "reviewer_role": {
+                  "type": "string",
+                  "description": "Reviewer Role"
+                },
+                "reviewer_email": {
+                  "type": "string",
+                  "description": "Reviewer Email"
+                }
+              },
+              "required": [
+                "user_email"
+              ]
+            },
+            "description": "Request body"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Task submitted for review successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                },
+                "task_submission": {
+                  "type": "object",
+                  "properties": {
+                    "task_id": {
+                      "type": "string",
+                      "description": "Unique identifier for the task within the project"
+                    },
+                    "task_title": {
+                      "type": "string",
+                      "description": "Task Title"
+                    },
+                    "submitted_by": {
+                      "type": "string",
+                      "description": "Submitted By"
+                    },
+                    "submitted_at": {
+                      "type": "string",
+                      "description": "Submitted At"
+                    },
+                    "reviewer": {
+                      "type": "string",
+                      "description": "Reviewer"
+                    },
+                    "review_status": {
+                      "type": "string",
+                      "description": "Review Status"
+                    },
+                    "completion_notes": {
+                      "type": "string",
+                      "description": "Notes provided upon task completion"
+                    },
+                    "actual_hours": {
+                      "type": "number",
+                      "description": "Actual hours taken to complete the task"
+                    },
+                    "evidence_count": {
+                      "type": "integer",
+                      "description": "Unique identifier for evidence count"
+                    }
+                  },
+                  "description": "Object containing task submission information"
+                },
+                "next_steps": {
+                  "type": "string",
+                  "description": "Suggested next steps in the process"
+                },
+                "audit_recorded": {
+                  "type": "boolean",
+                  "description": "Boolean indicating if action was recorded for audit"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ci/projects/{ci_id}/tasks/{task_id}/review": {
+      "post": {
+        "summary": "Review and Approve/Reject Task",
+        "description": "Records QA reviewer decision to approve, reject, or request revisions for submitted tasks. Documents review notes and corrective actions needed for pharmaceutical compliance workflow.",
+        "operationId": "ReviewTask",
+        "parameters": [
+          {
+            "name": "ci_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier for the CI project"
+          },
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier for the task"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "reviewer_email": {
+                  "type": "string",
+                  "description": "Reviewer Email"
+                },
+                "decision": {
+                  "type": "string",
+                  "description": "Decision made (approve/reject/return)"
+                },
+                "review_notes": {
+                  "type": "string",
+                  "description": "Notes from the review process"
+                },
+                "corrective_actions_needed": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Array of corrective actions needed items"
+                }
+              },
+              "required": [
+                "reviewer_email",
+                "decision"
+              ]
+            },
+            "description": "Request body"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Task reviewed successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                },
+                "review_result": {
+                  "type": "object",
+                  "properties": {
+                    "task_id": {
+                      "type": "string",
+                      "description": "Unique identifier for the task within the project"
+                    },
+                    "task_title": {
+                      "type": "string",
+                      "description": "Task Title"
+                    },
+                    "decision": {
+                      "type": "string",
+                      "description": "Decision made (approve/reject/return)"
+                    },
+                    "reviewed_by": {
+                      "type": "string",
+                      "description": "Reviewed By"
+                    },
+                    "reviewed_at": {
+                      "type": "string",
+                      "description": "Reviewed At"
+                    },
+                    "review_notes": {
+                      "type": "string",
+                      "description": "Notes from the review process"
+                    },
+                    "new_task_status": {
+                      "type": "string",
+                      "description": "New Task Status"
+                    },
+                    "corrective_actions_needed": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Array of corrective actions needed items"
+                    },
+                    "rejection_count": {
+                      "type": "integer",
+                      "description": "Number of rejection"
+                    },
+                    "assigned_back_to": {
+                      "type": "string",
+                      "description": "Assigned Back To"
+                    }
+                  },
+                  "description": "Object containing review result information"
+                },
+                "next_steps": {
+                  "type": "string",
+                  "description": "Suggested next steps in the process"
+                },
+                "audit_recorded": {
+                  "type": "boolean",
+                  "description": "Boolean indicating if action was recorded for audit"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid review decision or task not pending review",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ci/projects/{ci_id}/tasks/{task_id}/comment": {
+      "post": {
+        "summary": "Add Task Comment",
+        "description": "Adds timestamped comment to investigation task for team collaboration and documentation. Supports categorized notes for findings, observations, and compliance documentation.",
+        "operationId": "AddTaskComment",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "ci_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier for the CI project"
+          },
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier for the task"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "description": "Text"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Type"
+                },
+                "author": {
+                  "type": "string",
+                  "description": "User who created or authored the item"
+                }
+              },
+              "required": [
+                "text"
+              ]
+            },
+            "description": "Request body"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Comment added successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status indicator (success, error, warning)"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Detailed message describing the operation result"
+                },
+                "comment": {
+                  "type": "object",
+                  "properties": {
+                    "comment_id": {
+                      "type": "string",
+                      "description": "Unique identifier for comment"
+                    },
+                    "text": {
+                      "type": "string",
+                      "description": "Text"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "description": "ISO 8601 formatted timestamp of the operation"
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Type"
+                    },
+                    "author": {
+                      "type": "string",
+                      "description": "User who created or authored the item"
+                    }
+                  },
+                  "description": "Object containing comment information"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ci/projects/{ci_id}/tasks/bulk-update": {
+      "post": {
+        "summary": "Bulk Update Tasks",
+        "description": "Updates multiple investigation tasks in a single API call for efficient batch processing. Supports status changes, assignments, and comments across tasks with consolidated audit logging.",
+        "operationId": "BulkUpdateProjectTasks",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "ci_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier for the CI project"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "x-ms-summary": "Request Body",
+            "x-ms-visibility": "important",
+            "x-ms-body-name": "requestBody",
+            "schema": {
+              "type": "object",
+              "x-ms-summary": "Bulk Update Tasks Request",
+              "properties": {
+                "tasks": {
+                  "type": "array",
+                  "description": "Array of task updates",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "task_id": {
+                        "type": "string",
+                        "description": "Task ID to update"
+                      },
+                      "title": {
+                        "type": "string",
+                        "description": "New task title"
+                      },
+                      "description": {
+                        "type": "string",
+                        "description": "New task description"
+                      },
+                      "status": {
+                        "type": "string",
+                        "description": "New task status",
+                        "enum": ["pending", "in_progress", "completed", "cancelled"]
+                      },
+                      "assigned_to": {
+                        "type": "string",
+                        "description": "Assignee"
+                      },
+                      "priority": {
+                        "type": "string",
+                        "description": "Task priority",
+                        "enum": ["low", "medium", "high"]
+                      },
+                      "due_date": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Due date"
+                      },
+                      "estimated_hours": {
+                        "type": "number",
+                        "description": "Estimated hours"
+                      },
+                      "comment": {
+                        "type": "string",
+                        "description": "Comment to add to task"
+                      },
+                      "updated_by": {
+                        "type": "string",
+                        "description": "User performing the update"
+                      }
+                    },
+                    "required": ["task_id"]
+                  }
+                }
+              },
+              "required": ["tasks"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bulk update completed successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "Operation status"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Result message"
+                },
+                "updated_tasks": {
+                  "type": "array",
+                  "description": "List of updated tasks",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "task_id": {
+                        "type": "string",
+                        "description": "Task ID"
+                      },
+                      "status": {
+                        "type": "string",
+                        "description": "Update status"
+                      },
+                      "changes": {
+                        "type": "array",
+                        "description": "List of changes made",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "errors": {
+                  "type": "array",
+                  "description": "Any errors encountered",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "saved_to": {
+                  "type": "string",
+                  "description": "Where data was saved"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-last-processed": "2025-11-21T02:45:00.000000"
+}

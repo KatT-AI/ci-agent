@@ -1,0 +1,41 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
+    "manifestVersion": "1.19",
+    "version": "1.0.0",
+    "id": "${{TEAMS_APP_ID}}",
+    "developer": {
+        "name": "Plant Wisdom AI",
+        "websiteUrl": "https://plantwisdom.ai",
+        "privacyUrl": "https://plantwisdom.ai/privacy",
+        "termsOfUseUrl": "https://plantwisdom.ai/terms"
+    },
+    "icons": {
+        "color": "color.png",
+        "outline": "outline.png"
+    },
+    "name": {
+        "short": "CI Agent",
+        "full": "CI Agent - Pharmaceutical Manufacturing Intelligence"
+    },
+    "description": {
+        "short": "Pharmaceutical CI & PDCA agent with vendor-document RAG",
+        "full": "AI-powered Continuous Improvement agent for pharmaceutical manufacturing. Manages PDCA cycles, investigates Out-of-Specification (OOS) deviations, performs AI root-cause analysis, and searches multi-thousand-page vendor documentation. GMP-compliant (21 CFR Part 211, ICH Q10). Presented at Microsoft Copilot Developer Camp, Paris, 2026-04-24."
+    },
+    "accentColor": "#F59E0B",
+    "composeExtensions": [],
+    "permissions": [
+        "identity",
+        "messageTeamMembers"
+    ],
+    "copilotAgents": {
+        "declarativeAgents": [
+            {
+                "id": "ciAgent",
+                "file": "declarativeAgent.json"
+            }
+        ]
+    },
+    "validDomains": [
+        "ci-agent.com"
+    ]
+}

@@ -1,0 +1,55 @@
+# ===== Secrets (never commit) =====
+.env
+*.env
+!.env.example
+*.key
+*.PublishSettings
+azure-publish-profile.xml
+credentials.json
+secrets.json
+**/credentials*
+sharepoint_config.py
+ci_system/sharepoint_config.py
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ===== Virtual environments =====
+venv/
+.venv/
+env/
+ENV/
+
+# ===== IDE =====
+.vscode/
+.idea/
+.cursor/
+*.swp
+*.swo
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== Logs & temp =====
+*.log
+logs/
+LogFiles/
+*.tmp
+
+# ===== Build artifacts =====
+dist/
+build/
+*.zip
+deployment_*.zip
+
+# ===== Runtime outputs (regenerated locally/in Azure) =====
+azure_download/
+ci_system/ci_outputs/
+ci_system/Data Exports/
